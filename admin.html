@@ -76,6 +76,11 @@ td.isi ul{margin:0;padding-left:18px}
 .aksi .tolak{border-color:var(--merah);color:var(--merah)}
 .aksi .yakin{background:var(--biru);border-color:var(--biru);color:#fff}
 .aksi button:disabled{cursor:not-allowed;opacity:.6}
+.perb{margin:0 0 16px;padding-top:12px;border-top:1px solid var(--line)}
+.perb label{display:block;font-weight:600;margin-bottom:4px}
+.perb textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical}
+.perb .bantu{margin:4px 0 10px}
+.aksi .kirimp{border-color:var(--coklat);color:var(--coklat)}
 @media(max-width:760px){
  thead{display:none}
  table,tbody,tr,td{display:block}
@@ -92,6 +97,7 @@ td.isi ul{margin:0;padding-left:18px}
 .putar{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--biru2);border-radius:50%;animation:pt 1s linear infinite;flex:none}
 @keyframes pt{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.putar{animation:none}}
+.tgp{margin:0;padding-left:20px}.tgp li{margin:0 0 8px}.tgb{display:block;color:var(--muted)}.tgj{display:block}
 </style>
 </head>
 <body>
@@ -260,15 +266,57 @@ function rincian(x) {
   pas('Judul', x.judul); pas('Angkatan', x.angkatan); pas('Pembimbing 1', x.p1); pas('Kelengkapan', x.status);
   pas('Ringkasan AI', x.ringkasan);
   if (x.cek.length) { const u = el('ul'); x.cek.forEach(c => u.append(el('li', null, c))); pas('Perlu dicek', u); }
-  if (x.perbaikan.length) { const u = el('ul'); x.perbaikan.forEach(c => u.append(el('li', null, c))); pas('Daftar perbaikan', u); }
+  if (x.tanggapan && x.tanggapan.length) {
+    const u = el('ol', 'tgp');
+    x.tanggapan.forEach(t => { const li = el('li'); li.append(el('span', 'tgb', t.butir || '(butir tidak tercatat)'), el('span', 'tgj', t.jawaban)); u.append(li); });
+    pas('Tanggapan mahasiswa atas perbaikan', u);
+  }
   if (x.keputusan) pas('Keputusan Bapak', x.keputusan);
   const tautan = el('span', 'aksi');
   if (x.folder) { const a = el('a', null, 'Folder arsip mahasiswa'); a.href = x.folder; a.target = '_blank'; a.rel = 'noopener'; tautan.append(a); }
   if (x.laporan) { const a = el('a', null, 'Laporan tinjauan AI (PDF)'); a.href = x.laporan; a.target = '_blank'; a.rel = 'noopener'; tautan.append(a); }
   if (tautan.childNodes.length) pas('Berkas', tautan);
-  td.append(dl, aksi(x));
+  td.append(dl);
+  if (x.kelompok !== 'ditolak') td.append(editorPerbaikan(x));
+  td.append(aksi(x));
   tr.append(td);
   return tr;
+}
+
+// Daftar perbaikan bisa disunting dulu (satu butir per baris), lalu dikirim ke email mahasiswa.
+function editorPerbaikan(x) {
+  const w = el('div', 'perb'), id = 'perb-' + x.nim;
+  const lbl = el('label', null, 'Daftar perbaikan untuk mahasiswa'); lbl.htmlFor = id;
+  const ta = el('textarea'); ta.id = id; ta.rows = Math.min(10, Math.max(3, x.perbaikan.length + 1)); ta.value = x.perbaikan.join('\n');
+  ta.setAttribute('aria-describedby', id + '-b');
+  const bantu = el('p', 'bantu', 'Satu butir per baris. Hapus atau ubah butir yang tidak perlu sebelum dikirim.'); bantu.id = id + '-b';
+  const baris = el('div', 'aksi'), info = el('span', 'bantu'); info.setAttribute('aria-live', 'polite');
+  const tombol = () => {
+    const b = el('button', 'kirimp', 'Kirim daftar perbaikan ke mahasiswa'); b.type = 'button';
+    b.onclick = () => {
+      const butir = ta.value.split('\n').map(t => t.trim()).filter(Boolean);
+      if (!butir.length) { info.textContent = 'Daftar masih kosong.'; return; }
+      baris.replaceChildren();
+      const ya = el('button', 'yakin', 'Ya, kirim ' + butir.length + ' butir'), batal = el('button', null, 'Batal');
+      ya.type = batal.type = 'button';
+      batal.onclick = () => { baris.replaceChildren(tombol(), info); info.textContent = ''; };
+      ya.onclick = async () => {
+        ya.disabled = batal.disabled = ta.disabled = true; info.textContent = 'Mengirim email...';
+        try {
+          const h = await panggil('adminKirimPerbaikan', x.nim, butir);
+          info.textContent = 'Terkirim ke email mahasiswa (' + h.jumlah + ' butir). Status sekarang: ' + h.ai + '.';
+          await muat();
+        } catch (e) { info.textContent = 'Gagal: ' + e.message; ya.disabled = batal.disabled = ta.disabled = false; }
+      };
+      baris.append(el('span', null, 'Email berisi ' + butir.length + ' butir dikirim ke mahasiswa dan status menjadi Perlu perbaikan' +
+        (x.kelompok === 'diterima' ? '; tanda terima yang sudah terbit dibatalkan' : '') + '. Lanjutkan?'), ya, batal, info);
+      ya.focus();
+    };
+    return b;
+  };
+  baris.append(tombol(), info);
+  w.append(lbl, ta, bantu, baris);
+  return w;
 }
 
 // Dua langkah tanpa dialog browser: tombol pertama memilih, tombol kedua mengonfirmasi.

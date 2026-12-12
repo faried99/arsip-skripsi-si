@@ -76,6 +76,7 @@ ul.daftar .cat.p{color:light-dark(#8a5a00,#ffcf70)}
 /* Daftar isi folder wajib dan pemeriksaan per fase (mode satu tautan folder). */
 .struktur{margin:0 0 10px;padding-left:20px}.struktur li{margin:4px 0}.struktur code{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
 .struktur .opsi{font-size:13px}
+.tg{border:1px solid var(--line);border-radius:8px;padding:12px 14px}.tg h3{margin:0 0 4px;font-size:17px}.tg-list{padding-left:20px;margin:10px 0 0}.tg-list li{margin:0 0 14px}.tg-list .butir{font-weight:600;margin:0 0 6px}
 ol.fase{list-style:none;margin:0;padding:0}
 ol.fase li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 ol.fase li:last-child{border-bottom:0}
@@ -162,6 +163,12 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
  </section>
 
  <section class="blok" id="blok-kirim">
+  <div class="f tg" data-f="tanggapan" id="tanggapan" hidden>
+   <h3>Tanggapan atas daftar perbaikan</h3>
+   <p class="bantu">Kiriman Anda sebelumnya mendapat daftar perbaikan berikut. Untuk setiap butir, tulis apa yang sudah Anda perbaiki di folder, atau penjelasan Anda bila butir itu meminta penjelasan. Naskah yang sudah ditandatangani tidak perlu diubah. Tanggapan ikut diperiksa bersama berkas.</p>
+   <ol class="tg-list" id="tg-list"></ol>
+   <div class="pesan" id="e-tanggapan"></div>
+  </div>
   <div class="cek f" data-f="setuju"><input type="checkbox" id="setuju"><label for="setuju">Saya menyatakan berkas yang saya unggah adalah versi akhir skripsi saya dan sudah disetujui pembimbing.</label></div>
   <div class="pesan" id="e-setuju"></div>
   <p class="bantu" id="b-layanan">Berkas diperiksa otomatis dengan bantuan layanan komputasi eksternal. Jangan sertakan data pribadi responden yang belum dianonimkan.</p>
@@ -356,7 +363,7 @@ $('email').addEventListener('input', () => {
   if (otpToken && rapikan($('email').value).toLowerCase() !== otpEmail) { otpToken = ''; $('btnOtp').hidden = false; $('btnOtp').textContent = 'Kirim kode verifikasi'; aturOtp('Email berubah, verifikasi ulang.'); }
 });
 
-const FASE = [['email', 'Email kampus terverifikasi'], ['folder', 'Folder CD Skripsi'], ['naskah', 'Naskah skripsi'], ['identitas', 'Nama dan NIM di halaman judul'],
+const FASE = [['email', 'Email kampus terverifikasi'], ['folder', 'Folder CD Skripsi'], ['naskah', 'Naskah skripsi'], ['identitas', 'Halaman judul dan pengesahan'],
   ['poster', 'Poster Indonesia dan Inggris'], ['kode', 'Notebook / script'], ['dataset', 'Dataset'], ['publikasi', 'Tautan publikasi'],
   ['ganda', 'Bukan salinan kiriman mahasiswa lain'], ['arsip', 'Disalin ke arsip Prodi'], ['ai', 'Pemeriksaan kesesuaian isi'], ['tt', 'Tanda terima']];
 const FASE_CEK = ['folder', 'naskah', 'identitas', 'poster', 'kode', 'dataset', 'publikasi', 'ganda'];
@@ -442,6 +449,7 @@ function perbaruiKirim(baruDiperiksa) {
   const lolos = !!cekLolos && cekLolos === kunciCek(), siap = lolos && emailSiap(), st = $('st-kirim');
   const tadi = !$('blok-kirim').hidden;
   $('blok-kirim').hidden = !siap;
+  if (siap) muatTanggapan();
   if (siap) st.textContent = 'Semua pemeriksaan lolos. Centang pernyataan di bawah, lalu kirim berkas.';
   else if (lolos) st.textContent = 'Semua pemeriksaan lolos. Verifikasi email kampus Anda untuk memunculkan tombol kirim.';
   else if (baruDiperiksa) st.textContent = 'Masih ada pemeriksaan yang belum lolos. Perbaiki isi folder, lalu periksa lagi.';
@@ -452,6 +460,32 @@ function perbaruiKirim(baruDiperiksa) {
 ['tautanFolder', 'nim', 'nama', 'email'].forEach(id => $(id).addEventListener('input', () => perbaruiKirim()));
 $('jenis').addEventListener('change', () => perbaruiKirim());
 if (MODE_FOLDER) perbaruiKirim();
+// Bila kiriman sebelumnya berstatus Perlu perbaikan, setiap butir harus diberi tanggapan sebelum kirim ulang.
+let tgKunci = '';
+async function muatTanggapan() {
+  const nim = rapikan($('nim').value).replace(/\s/g, ''), k = nim + '|' + otpEmail;
+  if (!otpToken || tgKunci === k) return;
+  tgKunci = k;
+  let daftar = [];
+  try { const r = await panggil('perbaikanTerakhir', nim, otpEmail, otpToken); daftar = (r && r.perbaikan) || []; } catch (e) { tgKunci = ''; daftar = []; }
+  const ol = $('tg-list'), lama = {};
+  ol.querySelectorAll('textarea').forEach(t => { lama[t.dataset.butir] = t.value; });
+  ol.innerHTML = '';
+  daftar.forEach((b, i) => {
+    const li = document.createElement('li');
+    const p = document.createElement('p'); p.className = 'butir'; p.textContent = b; p.id = 'tg-b' + i;
+    const lb = document.createElement('label'); lb.htmlFor = 'tg-' + i; lb.textContent = 'Tanggapan Anda';
+    const ta = document.createElement('textarea'); ta.id = 'tg-' + i; ta.maxLength = 1000; ta.dataset.butir = b; ta.value = lama[b] || '';
+    ta.setAttribute('aria-describedby', 'tg-b' + i);
+    li.append(p, lb, ta); ol.append(li);
+  });
+  $('tanggapan').hidden = !daftar.length;
+}
+function ambilTanggapan() {
+  if ($('tanggapan').hidden) return [];
+  return [...$('tg-list').querySelectorAll('textarea')].map(t => ({ butir: t.dataset.butir, jawaban: t.value }));
+}
+
 async function kirimModeFolder(d) {
   kunci(true);
   const lolos = await periksaPerFase(rapikan(d.tautanFolder), rapikan(d.nim), rapikan(d.nama));
@@ -461,6 +495,7 @@ async function kirimModeFolder(d) {
   try { h = await panggil('kirimFolder', d); } catch (e) { setFase('arsip', 'gagal', e.message); kunci(false); return; }
   if (h.ok === false) {
     setFase('arsip', 'gagal', Object.values(h.galat || {}).concat(h.galatBerkas || []).join(' '));
+    if (h.galat && h.galat.tanggapan) { tgKunci = ''; await muatTanggapan(); }
     tampilkanGalat(h.galat || {}, h.galatBerkas); kunci(false); return;
   }
   setFase('arsip', 'selesai', 'Berkas tersimpan; dataset dicatat lewat tautan.');
@@ -519,6 +554,7 @@ function ambilData() {
   const d = {};
   MEDAN.forEach(m => d[m] = $(m).value);
   d.susulan = $('susulan').checked; d.setuju = $('setuju').checked; d.otpToken = otpToken;
+  if (MODE_FOLDER) d.tanggapan = ambilTanggapan();
   return d;
 }
 
@@ -541,6 +577,8 @@ function validasi(d) {
   if (x.tautanDataset && !/^https:\/\/\S+$/.test(x.tautanDataset)) g.tautanDataset = 'Tautan harus diawali https://';
   else if (x.tautanDataset && tautanCek.url === x.tautanDataset && tautanCek.ok === false) g.tautanDataset = tautanCek.pesan;
   if (CFG.perluKode && !x.kodeAkses) g.kodeAkses = 'Isi kode akses.';
+  const tgKosong = (d.tanggapan || []).map((t, i) => rapikan(t.jawaban).length < 10 ? i + 1 : 0).filter(Boolean);
+  if (tgKosong.length) g.tanggapan = 'Isi tanggapan untuk setiap butir perbaikan (minimal 10 karakter). Belum lengkap: butir ' + tgKosong.join(', ') + '.';
   if (!d.setuju) g.setuju = 'Centang pernyataan ini.';
   if (MODE_FOLDER) {
     if (!/^https:\/\/\S+$/.test(x.tautanFolder)) g.tautanFolder = 'Isi tautan folder Google Drive CD Skripsi.';
@@ -674,7 +712,7 @@ function tampilkanTinjauan(s) {
   if (s && s.tandaTerima) { $('tinjau').hidden = true; tampilkanHasil(s.tandaTerima); return; }
   if (ai === 'Perlu perbaikan') {
     $('tj-judul').textContent = 'Berkas perlu diperbaiki';
-    $('tj-teks').textContent = 'Hasil pemeriksaan menemukan hal berikut. Tanda terima terbit setelah perbaikan dikirim dan lolos pemeriksaan. Bila menurut Anda penilaian ini keliru, hubungi koordinator.';
+    $('tj-teks').textContent = 'Hasil pemeriksaan menemukan hal berikut. Perbaiki berkas pendukung di folder (naskah yang sudah ditandatangani tidak perlu diubah), lalu kirim ulang. Saat kirim ulang, Anda diminta menulis tanggapan untuk setiap butir: apa yang sudah diperbaiki, atau penjelasan. Tanda terima terbit setelah kiriman ulang lolos pemeriksaan.';
     $('tj-list').innerHTML = '';
     (s.perbaikan || []).forEach(t => { const li = document.createElement('li'); li.textContent = t; $('tj-list').append(li); });
     $('tj-perbaiki').hidden = false;
@@ -710,7 +748,7 @@ function tampilkanHasil(h) {
 
 $('h-lagi').addEventListener('click', () => {
   Object.keys(berkas).forEach(k => { berkas[k] = []; gambarDaftar(k); });
-  $('setuju').checked = false; $('susulan').checked = true; if (MODE_FOLDER) { cekLolos = ''; perbaruiKirim(); }
+  $('setuju').checked = false; $('susulan').checked = true; if (MODE_FOLDER) { cekLolos = ''; tgKunci = ''; perbaruiKirim(); }
   $('hasil').hidden = true; $('fase').hidden = true; $('form').hidden = false; $('prog').hidden = true; kunci(false);
   $('blok-berkas').scrollIntoView();
 });
@@ -748,7 +786,7 @@ $('formStatus').addEventListener('submit', async ev => {
     });
     out.append(dl);
     if (r.perbaikan && r.perbaikan.length && r.ai === 'Perlu perbaikan') {
-      const p = document.createElement('p'); p.textContent = 'Yang perlu diperbaiki:'; const ul = document.createElement('ul');
+      const p = document.createElement('p'); p.textContent = 'Yang perlu diperbaiki. Saat kirim ulang, tulis tanggapan untuk setiap butir: apa yang sudah diperbaiki, atau penjelasan.'; const ul = document.createElement('ul');
       r.perbaikan.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
       out.append(p, ul);
     }
