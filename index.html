@@ -150,8 +150,9 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
    <p class="bantu">Setelah lengkap, klik kanan folder &gt; Bagikan, lalu <span id="b-email2">ubah Akses umum menjadi "Siapa saja yang memiliki link"</span>, dan tempel tautan folder di bawah.</p>
    <div class="f" data-f="tautanFolder"><label for="tautanFolder">Tautan folder CD Skripsi</label><input type="url" id="tautanFolder" placeholder="https://drive.google.com/drive/folders/..." aria-describedby="e-tautanFolder"><div class="pesan" id="e-tautanFolder"></div></div>
    <div id="captcha" hidden style="margin:4px 0 10px"></div>
-   <button type="button" class="sekunder" id="btnPeriksa" aria-describedby="b-periksa">Cek kelengkapan saja</button>
-   <p class="bantu" id="b-periksa">Untuk uji coba: memeriksa isi folder tanpa tinjauan AI, tanpa email, dan tanpa kode verifikasi. Tidak dihitung sebagai kiriman. Kirim berkas setelah semua fase centang, karena tinjauan AI dibatasi <span id="maksAi">3</span> kali per hari per NIM.</p>
+   <button type="button" class="sekunder" id="btnPeriksa" aria-describedby="b-periksa">Periksa isi folder</button>
+   <p class="bantu" id="b-periksa">Tombol kirim muncul setelah semua pemeriksaan lolos dan email kampus terverifikasi. Pemeriksaan ini boleh diulang dan tidak memakai jatah pemeriksaan kesesuaian (<span id="maksAi">3</span> kali per hari per NIM, berjalan saat berkas dikirim).</p>
+   <p class="bantu st" id="st-kirim" aria-live="polite"></p>
   </div>
   <div id="kats">Memuat formulir...</div>
   <div class="f" data-f="tautanDataset" style="margin-top:12px"><label for="tautanDataset">Tautan dataset <span class="opsi">(untuk dataset besar, atau dataset publik di Kaggle, Zenodo, figshare)</span></label><input type="url" id="tautanDataset" placeholder="https://drive.google.com/drive/folders/..." aria-describedby="b-tautan st-tautan e-tautanDataset">
@@ -160,10 +161,10 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
   <div class="cek"><input type="checkbox" id="susulan"><label for="susulan">Ini pengiriman susulan. Berkas lain sudah pernah saya kirim dengan NIM yang sama.</label></div>
  </section>
 
- <section class="blok">
+ <section class="blok" id="blok-kirim">
   <div class="cek f" data-f="setuju"><input type="checkbox" id="setuju"><label for="setuju">Saya menyatakan berkas yang saya unggah adalah versi akhir skripsi saya dan sudah disetujui pembimbing.</label></div>
   <div class="pesan" id="e-setuju"></div>
-  <p class="bantu" id="b-privasi">Untuk tinjauan otomatis, abstrak, kode, dan ringkasan dataset Anda dikirim ke layanan AI Anthropic (Claude). Anthropic tidak memakai data dari layanan API untuk melatih modelnya. Jangan sertakan data pribadi responden yang belum dianonimkan.</p>
+  <p class="bantu" id="b-layanan">Berkas diperiksa otomatis dengan bantuan layanan komputasi eksternal. Jangan sertakan data pribadi responden yang belum dianonimkan.</p>
   <button type="submit" class="kirim" id="btnKirim">Kirim berkas skripsi</button>
   <div class="prog" id="prog" hidden><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Kemajuan unggah"><i id="barIsi"></i></div><p id="progTeks" aria-live="polite"></p></div>
  </section>
@@ -343,7 +344,7 @@ $('btnVerif').addEventListener('click', async () => {
   try {
     const r = await panggil('verifikasiOtp', email, $('kodeOtp').value);
     if (r.ok) {
-      otpToken = r.token; otpEmail = email; aturOtp('Email terverifikasi.', 'ok');
+      otpToken = r.token; otpEmail = email; aturOtp('Email terverifikasi.', 'ok'); if (MODE_FOLDER) { if (!$('fase').hidden) setFase('email', 'selesai', email); perbaruiKirim(false); }
       $('kodeOtp').hidden = true; $('btnVerif').hidden = true; $('btnOtp').hidden = true;
       $('e-email').textContent = ''; document.querySelector('[data-f="email"]').classList.remove('salah');
     } else aturOtp(r.pesan, 'gagal');
@@ -357,7 +358,7 @@ $('email').addEventListener('input', () => {
 
 const FASE = [['email', 'Email kampus terverifikasi'], ['folder', 'Folder CD Skripsi'], ['naskah', 'Naskah skripsi'], ['identitas', 'Nama dan NIM di halaman judul'],
   ['poster', 'Poster Indonesia dan Inggris'], ['kode', 'Notebook / script'], ['dataset', 'Dataset'], ['publikasi', 'Tautan publikasi'],
-  ['ganda', 'Bukan salinan kiriman mahasiswa lain'], ['arsip', 'Disalin ke arsip Prodi'], ['ai', 'Tinjauan AI'], ['tt', 'Tanda terima']];
+  ['ganda', 'Bukan salinan kiriman mahasiswa lain'], ['arsip', 'Disalin ke arsip Prodi'], ['ai', 'Pemeriksaan kesesuaian isi'], ['tt', 'Tanda terima']];
 const FASE_CEK = ['folder', 'naskah', 'identitas', 'poster', 'kode', 'dataset', 'publikasi', 'ganda'];
 const KATA_FASE = { menunggu: 'Menunggu', jalan: 'Memeriksa', selesai: 'Selesai', gagal: 'Gagal', lewati: 'Dilewati', tunggu: 'Dicek koordinator', antre: 'Dalam antrean' };
 const IKON_FASE = { menunggu: '', jalan: '', selesai: '\u2713', gagal: '\u2715', lewati: '\u2013', tunggu: '\u2026', antre: '\u2026' };
@@ -386,7 +387,7 @@ function setFase(k, s, detail) {
 }
 // Memeriksa folder per fase; fase lain tetap diperiksa walau satu gagal, agar semua kekurangan terlihat sekaligus.
 // Sisa kesempatan tinjauan AI hari ini, ditampilkan di fase "Tinjauan AI".
-function teksSisaAi(a) { return a ? 'Sisa kesempatan tinjauan AI hari ini: ' + a.sisa + ' dari ' + a.maks + '.' : ''; }
+function teksSisaAi(a) { return a ? 'Sisa kesempatan pemeriksaan kesesuaian hari ini: ' + a.sisa + ' dari ' + a.maks + '.' : ''; }
 async function ambilSisa(nim) {
   try { const r = await panggil('sisaKesempatan', nim); return r && r.ok ? r : null; } catch (e) { return null; }
 }
@@ -398,7 +399,7 @@ async function periksaPerFase(url, nim, nama, cekSaja) {
   if (sisa && sisa.ai) setFase('ai', 'menunggu', teksSisaAi(sisa.ai));
   if (!CFG.otp) setFase('email', 'lewati', 'Verifikasi email tidak diaktifkan.');
   else if (otpToken && otpEmail === rapikan($('email').value).toLowerCase()) setFase('email', 'selesai', otpEmail);
-  else if (cekSaja) setFase('email', 'lewati', 'Tidak perlu untuk cek kelengkapan; wajib saat kirim berkas.');
+  else if (cekSaja) setFase('email', 'menunggu', 'Belum diverifikasi. Wajib sebelum tombol kirim muncul; tekan "Kirim kode verifikasi" di bawah kolom email.');
   else { setFase('email', 'menunggu', 'Belum diverifikasi. Tekan "Kirim kode verifikasi" di bawah kolom email.'); lolos = false; }
   const opsi = { otpToken: otpToken, email: otpEmail, captcha: ambilCaptcha(), judul: rapikan($('judul').value), abstrak: $('abstrak').value };
   for (const k of FASE_CEK) {
@@ -410,11 +411,11 @@ async function periksaPerFase(url, nim, nama, cekSaja) {
     else { setFase(k, 'gagal', (r.galat || []).join(' ')); lolos = false; if (k === 'folder') break; }
   }
   if (cekSaja) {
-    setFase('arsip', 'lewati', 'Cek kelengkapan saja, tidak disimpan.');
+    setFase('arsip', 'lewati', 'Belum disimpan; disalin saat berkas dikirim.');
     setFase('ai', 'lewati', (lolos ? 'Folder siap dikirim. ' : 'Perbaiki fase yang gagal dulu. ') + teksSisaAi(sisa && sisa.ai));
     setFase('tt', 'lewati', 'Terbit setelah berkas benar-benar dikirim dan lolos tinjauan.');
   } else if (sisa && sisa.ai && sisa.ai.sisa <= 0) {
-    setFase('ai', 'gagal', 'Kesempatan tinjauan AI untuk NIM ini hari ini sudah habis (' + sisa.ai.maks + ' kali). Kirim lagi besok; "Cek kelengkapan saja" tetap bisa dipakai.');
+    setFase('ai', 'gagal', 'Kesempatan pemeriksaan kesesuaian untuk NIM ini hari ini sudah habis (' + sisa.ai.maks + ' kali). Kirim lagi besok; "Periksa isi folder" tetap bisa dipakai.');
     lolos = false;
   }
   return lolos;
@@ -425,8 +426,32 @@ $('btnPeriksa').addEventListener('click', async () => {
   if (!/^https:\/\/\S+$/.test(url)) { tampilkanGalat({ tautanFolder: 'Isi tautan folder Google Drive CD Skripsi.' }); return; }
   tampilkanGalat({});
   $('btnPeriksa').disabled = true;
-  try { await periksaPerFase(url, rapikan($('nim').value), rapikan($('nama').value), true); } finally { $('btnPeriksa').disabled = false; }
+  cekLolos = '';
+  perbaruiKirim();
+  try {
+    if (await periksaPerFase(url, rapikan($('nim').value), rapikan($('nama').value), true)) cekLolos = kunciCek();
+  } finally { $('btnPeriksa').disabled = false; perbaruiKirim(true); }
 });
+// Mode folder: pernyataan dan tombol kirim baru tampil setelah "Periksa isi folder" lolos untuk folder, NIM, nama, dan jenis
+// yang sama, dan email kampus sudah terverifikasi. Bila salah satu diubah, harus diperiksa ulang.
+let cekLolos = '';
+function kunciCek() { return [rapikan($('tautanFolder').value), rapikan($('nim').value), rapikan($('nama').value), $('jenis').value].join('|'); }
+function emailSiap() { return !CFG.otp || (!!otpToken && otpEmail === rapikan($('email').value).toLowerCase()); }
+function perbaruiKirim(baruDiperiksa) {
+  if (!MODE_FOLDER) return;
+  const lolos = !!cekLolos && cekLolos === kunciCek(), siap = lolos && emailSiap(), st = $('st-kirim');
+  const tadi = !$('blok-kirim').hidden;
+  $('blok-kirim').hidden = !siap;
+  if (siap) st.textContent = 'Semua pemeriksaan lolos. Centang pernyataan di bawah, lalu kirim berkas.';
+  else if (lolos) st.textContent = 'Semua pemeriksaan lolos. Verifikasi email kampus Anda untuk memunculkan tombol kirim.';
+  else if (baruDiperiksa) st.textContent = 'Masih ada pemeriksaan yang belum lolos. Perbaiki isi folder, lalu periksa lagi.';
+  else if (cekLolos) st.textContent = 'Data berubah sejak diperiksa. Tekan "Periksa isi folder" lagi.';
+  else st.textContent = '';
+  if (siap && !tadi && baruDiperiksa !== undefined) $('blok-kirim').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+['tautanFolder', 'nim', 'nama', 'email'].forEach(id => $(id).addEventListener('input', () => perbaruiKirim()));
+$('jenis').addEventListener('change', () => perbaruiKirim());
+if (MODE_FOLDER) perbaruiKirim();
 async function kirimModeFolder(d) {
   kunci(true);
   const lolos = await periksaPerFase(rapikan(d.tautanFolder), rapikan(d.nim), rapikan(d.nama));
@@ -439,7 +464,7 @@ async function kirimModeFolder(d) {
     tampilkanGalat(h.galat || {}, h.galatBerkas); kunci(false); return;
   }
   setFase('arsip', 'selesai', 'Berkas tersimpan; dataset dicatat lewat tautan.');
-  if (h.mode === 'langsung') { setFase('ai', 'lewati', 'Tinjauan AI tidak aktif.'); setFase('tt', 'selesai', 'No. ' + h.tandaTerima.nomor); tampilkanHasil(h.tandaTerima); return; }
+  if (h.mode === 'langsung') { setFase('ai', 'lewati', 'Pemeriksaan kesesuaian tidak aktif.'); setFase('tt', 'selesai', 'No. ' + h.tandaTerima.nomor); tampilkanHasil(h.tandaTerima); return; }
   setFase('ai', 'jalan', 'Biasanya 1 sampai 3 menit. ' + teksSisaAi(h.sisaAi));
   await tinjau(h.nim, normWa(d.wa));
 }
@@ -622,7 +647,7 @@ async function tinjau(nim, wa) {
     if (s && (!s.ok || s.ai !== 'Menunggu tinjauan')) break;
     if (galat >= 4 || Date.now() - mulai > BATAS) break;
     if (s && s.kuota) {
-      const t = 'Anggaran tinjauan AI hari ini sudah habis. Kiriman Anda tersimpan dan ditinjau otomatis besok pagi; hasil dan tanda terima dikirim ke email. Halaman ini boleh ditutup.';
+      const t = 'Kuota pemeriksaan hari ini sudah habis. Kiriman Anda tersimpan dan ditinjau otomatis besok pagi; hasil dan tanda terima dikirim ke email. Halaman ini boleh ditutup.';
       setFase('ai', 'antre', t); $('tj-tunggu-teks').textContent = t; break;
     }
     if (s && s.antre) {
@@ -659,7 +684,7 @@ function tampilkanTinjauan(s) {
     $('tj-perbaiki').hidden = false;
   } else if (ai === 'Menunggu tinjauan' || !s || !s.ok) {
     $('tj-judul').textContent = s && s.kuota ? 'Berkas tersimpan, ditinjau besok pagi' : 'Berkas tersimpan, tinjauan masih antre';
-    $('tj-teks').textContent = s && s.kuota ? 'Anggaran tinjauan AI hari ini sudah habis. Kiriman Anda tidak perlu dikirim ulang: tinjauan berjalan otomatis setelah pukul 00.10 WIB, lalu hasil dan tanda terima dikirim ke email Anda.' : 'Banyak kiriman sedang ditinjau. Halaman ini boleh ditutup: hasil tinjauan dan tanda terima akan dikirim ke email Anda, dan bisa dipantau di tab Cek status.';
+    $('tj-teks').textContent = s && s.kuota ? 'Kuota pemeriksaan hari ini sudah habis. Kiriman Anda tidak perlu dikirim ulang: tinjauan berjalan otomatis setelah pukul 00.10 WIB, lalu hasil dan tanda terima dikirim ke email Anda.' : 'Banyak kiriman sedang ditinjau. Halaman ini boleh ditutup: hasil tinjauan dan tanda terima akan dikirim ke email Anda, dan bisa dipantau di tab Cek status.';
   } else {
     $('tj-judul').textContent = 'Berkas diteruskan ke koordinator';
     $('tj-teks').textContent = 'Pemeriksaan otomatis belum bisa memastikan kesesuaian berkas, jadi koordinator akan memeriksanya. Tanda terima dikirim ke email Anda setelah disetujui. Anda juga bisa memantaunya di tab Cek status.';
@@ -685,7 +710,7 @@ function tampilkanHasil(h) {
 
 $('h-lagi').addEventListener('click', () => {
   Object.keys(berkas).forEach(k => { berkas[k] = []; gambarDaftar(k); });
-  $('setuju').checked = false; $('susulan').checked = true;
+  $('setuju').checked = false; $('susulan').checked = true; if (MODE_FOLDER) { cekLolos = ''; perbaruiKirim(); }
   $('hasil').hidden = true; $('fase').hidden = true; $('form').hidden = false; $('prog').hidden = true; kunci(false);
   $('blok-berkas').scrollIntoView();
 });
