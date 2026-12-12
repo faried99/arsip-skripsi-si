@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Verifikasi Tanda Terima Berkas Skripsi Prodi SI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Sama dengan halaman unggah: biru UNAIR, satu kolom, dial ENERGY 1 / RHYTHM 1 / MOTION 1.
+   Satu titik fokus: kotak hasil (hijau = sah, merah = tidak terdaftar). */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f5f7,#0f1522);--panel:light-dark(#fff,#18213a);--ink:light-dark(#141a26,#e9edf5);
+ --muted:light-dark(#4a5468,#a9b3c7);--line:light-dark(#d5d9e2,#2f3a57);--biru:#0b2f6b;--biru2:light-dark(#0b2f6b,#8fb3ff);
+ --kuning:#f2b705;--merah:light-dark(#b42318,#ff8a80);--hijau:light-dark(#1d6b3a,#7ddc9c);
+ --hijauBg:light-dark(#e6f4ea,#14301f);--merahBg:light-dark(#fdecea,#3a1d1d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--biru);color:#fff;padding:28px max(5vw,16px) 22px}
+header .w,main{max-width:640px;margin:0 auto}
+h1{font-size:clamp(24px,5vw,32px);line-height:1.15;margin:0 0 6px;font-weight:800;text-wrap:balance}
+header p{margin:0;color:#d7e1f5}
+main{padding:24px max(5vw,16px) 64px}
+.blok{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px}
+.vonis{border-radius:8px;padding:14px 16px;font-weight:800;font-size:18px;margin:0 0 16px}
+.vonis.sah{background:var(--hijauBg);color:var(--hijau)}
+.vonis.tidak{background:var(--merahBg);color:var(--merah)}
+.vonis small{display:block;font-weight:400;font-size:15px;margin-top:4px;color:var(--ink)}
+dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 12px;margin:0}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:480px){dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:6px}}
+.bantu{color:var(--muted);font-size:14px}
+.tunggu{display:flex;gap:12px;align-items:center}
+.putar{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--biru2);border-radius:50%;animation:pt 1s linear infinite;flex:none}
+@keyframes pt{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.putar{animation:none}}
+a{color:var(--biru2)}
+:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
+.ulang{font:inherit;font-weight:600;background:var(--panel);color:var(--biru2);border:1px solid var(--line);border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <h1>Verifikasi tanda terima</h1>
+  <p>Tanda terima berkas skripsi, Program Studi Sistem Informasi, Universitas Airlangga</p>
+</div></header>
+<main>
+  <section class="blok" aria-live="polite" id="hasil">
+    <div class="tunggu"><span class="putar" aria-hidden="true"></span><span>Memeriksa tanda terima di arsip Prodi...</span></div>
+  </section>
+  <p class="bantu" id="bantu" hidden>Halaman ini hanya menampilkan data bila dibuka dari kode QR pada tanda terima. Cocokkan nama, NIM, dan nomor di atas dengan dokumen yang Anda pegang. Bila berbeda, dokumen tersebut bukan tanda terima asli.</p>
+</main>
+<script src="config.js"></script>
+<script>
+(async () => {
+  const kotak = document.getElementById('hasil');
+  const el = (tag, cls, teks) => { const e = document.createElement(tag); if (cls) e.className = cls; if (teks != null) e.textContent = teks; return e; };
+  const vonis = (sah, judul, ket) => { const p = el('p', 'vonis ' + (sah ? 'sah' : 'tidak'), judul); if (ket) p.append(el('small', null, ket)); return p; };
+  const daftar = pasangan => {
+    const dl = el('dl');
+    pasangan.forEach(([a, b]) => { dl.append(el('dt', null, a), el('dd', null, b || '-')); });
+    return dl;
+  };
+  const tampil = (...isi) => { kotak.replaceChildren(...isi); };
+  const ulang = () => { const b = el('button', 'ulang', 'Coba periksa lagi'); b.type = 'button'; b.onclick = () => location.reload(); return b; };
+
+  const token = (new URLSearchParams(location.search).get('t') || '').trim().toLowerCase();
+  if (!/^[0-9a-f]{32}$/.test(token)) {
+    tampil(vonis(false, 'Kode verifikasi tidak ada atau rusak', 'Buka halaman ini dengan memindai kode QR di pojok kanan bawah tanda terima.'));
+    return;
+  }
+  try {
+    if (!window.API_URL || /GANTI/.test(window.API_URL)) throw new Error('alamat server belum diatur');
+    const r = await fetch(window.API_URL, { method: 'POST', body: JSON.stringify({ fn: 'verifikasiTandaTerima', args: [token] }) });
+    if (!r.ok) throw new Error('server ' + r.status);
+    const j = await r.json();
+    if (j.galatServer) throw new Error(j.galatServer);
+    const h = j.hasil;
+    if (!h.ok) { tampil(vonis(false, 'Belum bisa diperiksa', h.pesan), ulang()); return; }
+    if (h.sah) {
+      const b = h.berkas || {};
+      tampil(vonis(true, 'Tanda terima SAH', 'Terdaftar di arsip berkas skripsi Prodi SI.'), daftar([
+        ['Nomor', h.nomor], ['Nama', h.nama], ['NIM', h.nim], ['Judul', h.judul],
+        ['Diterbitkan', h.terbit ? h.terbit + ' WIB' : ''], ['Status berkas', h.status],
+        ['Berkas', ['Naskah ' + (b.naskah || 0), 'dataset ' + (b.dataset || 0), 'kode ' + (b.kode || 0), 'poster ' + (b.poster || 0)].join(', ')]
+      ]));
+      document.getElementById('bantu').hidden = false;
+    } else if (h.diganti) {
+      tampil(vonis(false, 'Tanda terima sudah tidak berlaku', h.pesan), daftar([['Nama', h.nama], ['NIM', h.nim], ['Nomor terbaru', h.nomorBaru]]));
+    } else {
+      tampil(vonis(false, 'Tanda terima TIDAK terdaftar', h.pesan));
+    }
+  } catch (e) {
+    tampil(vonis(false, 'Server arsip tidak bisa dihubungi', 'Penyebab: ' + e.message + '. Coba lagi beberapa saat, atau hubungi koordinator poster Prodi SI.'), ulang());
+  }
+})();
+</script>
+</body>
+</html>

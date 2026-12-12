@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unggah Berkas Skripsi Prodi SI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Arah: formulir layanan kampus, tenang dan jelas. Dial ENERGY 1 / RHYTHM 1 / MOTION 1.
+   Warna: biru tua dan kuning UNAIR (identitas kampus), kuning hanya untuk satu aksen (tombol kirim).
+   Huruf: Plus Jakarta Sans, karakter Indonesia dan sangat terbaca di form panjang.
+   Layout: satu kolom 720px, urutan mengikuti apa yang disiapkan mahasiswa: data, berkas, kirim. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f5f7,#0f1522);--panel:light-dark(#fff,#18213a);--ink:light-dark(#141a26,#e9edf5);
+ --muted:light-dark(#4a5468,#a9b3c7);--line:light-dark(#d5d9e2,#2f3a57);--biru:#0b2f6b;--biru2:light-dark(#0b2f6b,#8fb3ff);
+ --kuning:#f2b705;--merah:light-dark(#b42318,#ff8a80);--hijau:light-dark(#1d6b3a,#7ddc9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--biru);color:#fff;padding:28px max(5vw,16px) 0}
+header .w,main{max-width:720px;margin:0 auto}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:0 0 6px;font-weight:800;text-wrap:balance}
+header p{margin:0 0 18px;color:#d7e1f5;max-width:60ch}
+nav{display:flex;gap:4px}
+nav button{font:inherit;font-weight:600;background:transparent;color:#d7e1f5;border:0;padding:12px 16px;min-height:44px;border-radius:8px 8px 0 0;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding:24px max(5vw,16px) 64px}
+section.blok{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px}
+h2{font-size:19px;margin:0 0 14px}
+.f{margin-bottom:14px}
+label,.lbl{display:block;font-weight:600;margin-bottom:4px}
+.opsi{font-weight:400;color:var(--muted);font-size:14px}
+input[type=text],input[type=email],input[type=tel],input[type=url],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+.dua{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+@media(max-width:600px){.dua{grid-template-columns:minmax(0,1fr)}}
+:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
+.salah input,.salah textarea,.salah .pilih{border-color:var(--merah)}
+.pesan{color:var(--merah);font-size:14px;margin-top:4px;min-height:0}
+.bantu{color:var(--muted);font-size:14px;margin-top:4px}
+.kat{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.kat:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.pilih{display:inline-flex;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:600;color:var(--biru2)}
+.pilih:hover{border-style:solid}
+.pilih input{position:absolute;opacity:0;width:1px;height:1px}
+.pilih:focus-within{outline:3px solid var(--kuning);outline-offset:2px}
+ul.daftar{list-style:none;margin:10px 0 0;padding:0}
+ul.daftar li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+ul.daftar .nm{flex:1;overflow-wrap:anywhere}
+ul.daftar .uk{color:var(--muted);font-size:14px;white-space:nowrap}
+.hapus{font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;min-height:36px;min-width:44px;padding:4px 10px;cursor:pointer}
+.hapus:hover{border-color:var(--merah);color:var(--merah)}
+ul.daftar .cat{display:block;font-size:14px;color:var(--muted)}
+ul.daftar .cat.p{color:light-dark(#8a5a00,#ffcf70)}
+.tunggu{display:flex;gap:12px;align-items:center}
+.putar{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--biru2);border-radius:50%;animation:pt 1s linear infinite;flex:none}
+@keyframes pt{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.putar{animation:none}}
+.cek{display:flex;gap:10px;align-items:flex-start}
+.cek input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--biru)}
+.cek label{font-weight:400}
+.kirim{font:inherit;font-weight:800;font-size:17px;background:var(--kuning);color:#1a1400;border:0;border-radius:8px;padding:14px 22px;min-height:48px;cursor:pointer;width:100%}
+.kirim:hover{filter:brightness(.95)}
+.kirim:disabled{cursor:not-allowed;opacity:.6}
+.sekunder{font:inherit;font-weight:600;background:var(--panel);color:var(--biru2);border:1px solid var(--line);border-radius:8px;padding:12px 18px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.ringkas{background:light-dark(#fdecea,#3a1d1d);color:var(--merah);border-radius:8px;padding:10px 14px;margin-bottom:14px}
+.ringkas ul{margin:4px 0 0;padding-left:20px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--biru2);transition:width .3s}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.prog{margin-top:12px}
+.prog p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.ok h2{color:var(--hijau)}
+.st.ok{color:var(--hijau);font-weight:600}.st.gagal{color:var(--merah);font-weight:600}
+/* Daftar isi folder wajib dan pemeriksaan per fase (mode satu tautan folder). */
+.struktur{margin:0 0 10px;padding-left:20px}.struktur li{margin:4px 0}.struktur code{font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.struktur .opsi{font-size:13px}
+ol.fase{list-style:none;margin:0;padding:0}
+ol.fase li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+ol.fase li:last-child{border-bottom:0}
+ol.fase .ik{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;border:2px solid var(--line);color:var(--muted)}
+ol.fase .lb{font-weight:600}
+ol.fase .st{font-size:14px;color:var(--muted);text-align:right}
+ol.fase .dt{grid-column:2/4;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+ol.fase .dt:empty{display:none}
+ol.fase li[data-s=selesai] .ik{background:var(--hijau);border-color:var(--hijau);color:var(--panel)}
+ol.fase li[data-s=selesai] .st{color:var(--hijau);font-weight:600}
+ol.fase li[data-s=gagal] .ik{background:var(--merah);border-color:var(--merah);color:var(--panel)}
+ol.fase li[data-s=gagal] .st,ol.fase li[data-s=gagal] .dt{color:var(--merah)}
+ol.fase li[data-s=gagal] .st{font-weight:600}
+ol.fase li[data-s=jalan] .ik{border-color:var(--line);border-top-color:var(--biru2);animation:pt 1s linear infinite}
+ol.fase li[data-s=tunggu] .ik{border-color:light-dark(#8a5a00,#ffcf70);color:light-dark(#8a5a00,#ffcf70)}
+ol.fase li[data-s=tunggu] .st{color:light-dark(#8a5a00,#ffcf70);font-weight:600}
+ol.fase li[data-s=lewati] .lb{color:var(--muted)}
+ol.fase li[data-s=antre] .ik{border-color:var(--biru2);color:var(--biru2)}
+ol.fase li[data-s=antre] .st{color:var(--biru2);font-weight:600}
+@media(prefers-reduced-motion:reduce){ol.fase li[data-s=jalan] .ik{animation:none;border-style:dashed}}
+dl.kv{display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 12px;margin:0 0 14px}
+dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
+.aksi{display:flex;flex-wrap:wrap;gap:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="w">
+ <h1>Unggah berkas akhir skripsi</h1>
+ <p>Program Studi Sistem Informasi UNAIR. Kirim naskah skripsi, dataset, kode program, dan poster untuk keperluan yudisium. Berkas diperiksa otomatis, lalu tanda terima dikirim ke email Anda dan bisa disimpan ke WhatsApp.</p>
+ <nav role="tablist" aria-label="Menu">
+  <button role="tab" id="t-kirim" aria-selected="true" aria-controls="p-kirim">Kirim berkas</button>
+  <button role="tab" id="t-status" aria-selected="false" aria-controls="p-status">Cek status</button>
+ </nav>
+</div></header>
+<main>
+<div id="p-kirim" role="tabpanel" aria-labelledby="t-kirim">
+<form id="form" novalidate>
+ <div class="ringkas" id="ringkas" role="alert" hidden></div>
+ <section class="blok">
+  <h2>Data mahasiswa</h2>
+  <div class="f" data-f="nama"><label for="nama">Nama lengkap</label><input type="text" id="nama" autocomplete="name" maxlength="100"><div class="pesan" id="e-nama"></div></div>
+  <div class="dua">
+   <div class="f" data-f="nim"><label for="nim">NIM</label><input type="text" id="nim" inputmode="numeric" maxlength="12"><div class="pesan" id="e-nim"></div></div>
+   <div class="f" data-f="angkatan"><label for="angkatan">Angkatan</label><input type="text" id="angkatan" inputmode="numeric" maxlength="4" placeholder="2021"><div class="pesan" id="e-angkatan"></div></div>
+  </div>
+  <div class="f" data-f="judul"><label for="judul">Judul skripsi</label><textarea id="judul" maxlength="300"></textarea><div class="pesan" id="e-judul"></div></div>
+  <div class="f" data-f="abstrak"><label for="abstrak">Abstrak skripsi</label><textarea id="abstrak" maxlength="5000" style="min-height:160px"></textarea><div class="bantu">Tempel abstrak lengkap dari naskah (bahasa Indonesia atau Inggris). Dipakai untuk mencocokkan kode dan dataset.</div><div class="pesan" id="e-abstrak"></div></div>
+  <div class="dua">
+   <div class="f" data-f="pembimbing1"><label for="pembimbing1">Dosen pembimbing 1</label><input type="text" id="pembimbing1" maxlength="120"><div class="pesan" id="e-pembimbing1"></div></div>
+   <div class="f" data-f="pembimbing2"><label for="pembimbing2">Dosen pembimbing 2 <span class="opsi">(bila ada)</span></label><input type="text" id="pembimbing2" maxlength="120"><div class="pesan" id="e-pembimbing2"></div></div>
+  </div>
+  <div class="dua">
+   <div class="f" data-f="email"><label for="email">Email kampus</label><input type="email" id="email" autocomplete="email">
+    <div id="otp" hidden><div class="aksi" style="margin-top:8px"><button type="button" class="sekunder" id="btnOtp">Kirim kode verifikasi</button>
+     <input type="text" id="kodeOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Kode 6 digit" aria-label="Kode verifikasi 6 digit" style="width:9em" hidden>
+     <button type="button" class="sekunder" id="btnVerif" hidden>Verifikasi</button></div>
+     <div class="bantu st" id="st-otp" aria-live="polite"></div></div>
+    <div class="pesan" id="e-email"></div></div>
+   <div class="f" data-f="wa"><label for="wa">Nomor WhatsApp</label><input type="tel" id="wa" autocomplete="tel" placeholder="081234567890"><div class="pesan" id="e-wa"></div></div>
+  </div>
+  <div class="f" data-f="kodeAkses" id="f-kode" hidden><label for="kodeAkses">Kode akses dari koordinator</label><input type="text" id="kodeAkses" autocomplete="off"><div class="pesan" id="e-kodeAkses"></div></div>
+ </section>
+
+ <section class="blok" id="blok-berkas">
+  <h2>Berkas</h2>
+  <div id="mode-folder" hidden>
+   <div class="f" data-f="jenis"><label for="jenis">Jenis skripsi</label><select id="jenis" aria-describedby="b-jenis e-jenis"><option value="">Pilih jenis skripsi</option></select>
+    <div class="bantu" id="b-jenis">Menentukan isi folder yang wajib dan cara pemeriksaannya. Pilih yang paling dekat dengan skripsi Anda.</div><div class="pesan" id="e-jenis"></div></div>
+   <p style="margin-top:0">Kirim semua berkas dalam <b>satu folder Google Drive</b> bernama <b>CD Skripsi_NIM_Nama</b>, misalnya <code id="contohFolder">CD Skripsi_187221030_Calvin</code>. Isi folder:</p>
+   <ul class="struktur" id="struktur"></ul>
+   <p class="bantu">Setelah lengkap, klik kanan folder &gt; Bagikan, lalu <span id="b-email2">ubah Akses umum menjadi "Siapa saja yang memiliki link"</span>, dan tempel tautan folder di bawah.</p>
+   <div class="f" data-f="tautanFolder"><label for="tautanFolder">Tautan folder CD Skripsi</label><input type="url" id="tautanFolder" placeholder="https://drive.google.com/drive/folders/..." aria-describedby="e-tautanFolder"><div class="pesan" id="e-tautanFolder"></div></div>
+   <div id="captcha" hidden style="margin:4px 0 10px"></div>
+   <button type="button" class="sekunder" id="btnPeriksa" aria-describedby="b-periksa">Cek kelengkapan saja</button>
+   <p class="bantu" id="b-periksa">Untuk uji coba: memeriksa isi folder tanpa tinjauan AI, tanpa email, dan tanpa kode verifikasi. Tidak dihitung sebagai kiriman. Kirim berkas setelah semua fase centang, karena tinjauan AI dibatasi <span id="maksAi">3</span> kali per hari per NIM.</p>
+  </div>
+  <div id="kats">Memuat formulir...</div>
+  <div class="f" data-f="tautanDataset" style="margin-top:12px"><label for="tautanDataset">Tautan dataset <span class="opsi">(untuk dataset besar, atau dataset publik di Kaggle, Zenodo, figshare)</span></label><input type="url" id="tautanDataset" placeholder="https://drive.google.com/drive/folders/..." aria-describedby="b-tautan st-tautan e-tautanDataset">
+   <div class="bantu" id="b-tautan">Simpan dataset di Google Drive Anda, boleh satu folder (misalnya ribuan citra) atau satu berkas CSV/Excel. Klik kanan > Bagikan, lalu <span id="b-email">ubah Akses umum menjadi "Siapa saja yang memiliki link"</span>, dan tempel tautannya di sini. Sistem membaca daftar isi dan tabelnya tanpa mengunduh, jadi jangan dihapus atau dipindah. Dataset publik cukup tautan Kaggle, Zenodo, atau figshare.</div>
+   <div class="bantu st" id="st-tautan" aria-live="polite" hidden></div><div class="pesan" id="e-tautanDataset"></div></div>
+  <div class="cek"><input type="checkbox" id="susulan"><label for="susulan">Ini pengiriman susulan. Berkas lain sudah pernah saya kirim dengan NIM yang sama.</label></div>
+ </section>
+
+ <section class="blok">
+  <div class="cek f" data-f="setuju"><input type="checkbox" id="setuju"><label for="setuju">Saya menyatakan berkas yang saya unggah adalah versi akhir skripsi saya dan sudah disetujui pembimbing.</label></div>
+  <div class="pesan" id="e-setuju"></div>
+  <p class="bantu" id="b-privasi">Untuk tinjauan otomatis, abstrak, kode, dan ringkasan dataset Anda dikirim ke layanan AI Anthropic (Claude). Anthropic tidak memakai data dari layanan API untuk melatih modelnya. Jangan sertakan data pribadi responden yang belum dianonimkan.</p>
+  <button type="submit" class="kirim" id="btnKirim">Kirim berkas skripsi</button>
+  <div class="prog" id="prog" hidden><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Kemajuan unggah"><i id="barIsi"></i></div><p id="progTeks" aria-live="polite"></p></div>
+ </section>
+</form>
+
+<section class="blok" id="fase" hidden tabindex="-1">
+ <h2>Pemeriksaan kiriman</h2>
+ <ol class="fase" id="fase-list"></ol>
+</section>
+
+<section class="blok" id="tinjau" hidden tabindex="-1">
+ <h2 id="tj-judul"></h2>
+ <div class="tunggu" id="tj-tunggu"><span class="putar" aria-hidden="true"></span><span id="tj-tunggu-teks">Biasanya 1 sampai 3 menit. Halaman ini boleh tetap dibuka; hasilnya juga dikirim ke email.</span></div>
+ <p id="tj-teks"></p>
+ <ul id="tj-list"></ul>
+ <div class="aksi"><button type="button" class="sekunder" id="tj-perbaiki" hidden>Kirim perbaikan</button></div>
+</section>
+
+<section class="blok ok" id="hasil" hidden tabindex="-1">
+ <h2>Berkas diterima</h2>
+ <dl class="kv"><dt>No. tanda terima</dt><dd id="h-nomor"></dd><dt>Status</dt><dd id="h-status"></dd><dt>Email</dt><dd id="h-email"></dd><dt>WhatsApp</dt><dd id="h-wa"></dd></dl>
+ <div class="aksi">
+  <a class="sekunder" id="h-pdf" href="#">Unduh tanda terima (PDF)</a>
+  <a class="sekunder" id="h-walink" href="#" target="_blank" rel="noopener">Simpan tanda terima ke WhatsApp</a>
+  <button type="button" class="sekunder" id="h-lagi">Kirim berkas lain</button>
+ </div>
+</section>
+</div>
+
+<div id="p-status" role="tabpanel" aria-labelledby="t-status" hidden>
+ <section class="blok">
+  <h2>Cek berkas yang sudah masuk</h2>
+  <form id="formStatus" novalidate>
+   <div class="dua">
+    <div class="f"><label for="sNim">NIM</label><input type="text" id="sNim" inputmode="numeric"></div>
+    <div class="f"><label for="sWa">Nomor WhatsApp yang didaftarkan</label><input type="tel" id="sWa"></div>
+   </div>
+   <button type="submit" class="sekunder" id="btnStatus">Tampilkan status</button>
+  </form>
+  <div id="sHasil" aria-live="polite" style="margin-top:14px"></div>
+ </section>
+</div>
+</main>
+
+<script src="config.js"></script>
+<script src="pemeriksa.js"></script>
+<script type="module">
+{
+let CFG;
+try {
+  if (!window.API_URL || /GANTI/.test(window.API_URL)) throw new Error('API_URL di config.js belum diisi');
+  CFG = await (await fetch(window.API_URL + '?api=konfigurasi')).json();
+} catch (e) {
+  document.querySelector('main').textContent = 'Halaman belum bisa terhubung ke server arsip (' + e.message + '). Coba muat ulang beberapa saat lagi atau hubungi koordinator.';
+  throw e;
+}
+const POTONG = 4 * 1024 * 1024;
+const $ = id => document.getElementById(id);
+const berkas = {};
+const catatanFile = new WeakMap();
+Object.keys(CFG.kategori).forEach(k => berkas[k] = []);
+const MEDAN = ['nama','nim','angkatan','judul','abstrak','pembimbing1','pembimbing2','email','wa','kodeAkses','tautanDataset','tautanFolder','jenis'];
+const panggil = async (fn, ...args) => {
+  const r = await fetch(window.API_URL, { method: 'POST', body: JSON.stringify({ fn, args }) });
+  if (!r.ok) throw new Error('server ' + r.status);
+  const j = await r.json();
+  if (j.galatServer) throw new Error(j.galatServer);
+  return j.hasil;
+};
+const ukuran = b => b >= 1048576 ? (b/1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b/1024)) + ' KB';
+const ekst = n => { const m = /\.([A-Za-z0-9]+)$/.exec(n); return m ? m[1].toLowerCase() : ''; };
+const rapikan = v => String(v || '').trim().replace(/\s+/g, ' ');
+const normWa = v => { let d = String(v || '').replace(/[^0-9]/g, ''); if (d.startsWith('0')) d = '62' + d.slice(1); else if (d.startsWith('8')) d = '62' + d; return d; };
+let sibuk = false;
+
+if (CFG.perluKode) $('f-kode').hidden = false;
+if (CFG.emailBagi) $('b-email').textContent = 'tambahkan ' + CFG.emailBagi + ' sebagai Pelihat (atau ubah Akses umum menjadi "Siapa saja yang memiliki link")';
+
+// Cek akses tautan dataset begitu diisi, supaya mahasiswa tahu sebelum mengunggah berkas lain.
+let tautanCek = { url: '', ok: null, pesan: '' };
+async function cekTautan() {
+  const url = rapikan($('tautanDataset').value), st = $('st-tautan'), e = $('e-tautanDataset'), f = document.querySelector('[data-f="tautanDataset"]');
+  if (url === tautanCek.url) return;
+  tautanCek = { url: url, ok: null, pesan: '' };
+  e.textContent = ''; f.classList.remove('salah');
+  if (!url || !/^https:\/\/\S+$/.test(url)) { st.hidden = true; return; }
+  st.hidden = false; st.className = 'bantu st'; st.innerHTML = '<span class="tunggu"><span class="putar" aria-hidden="true"></span><span>Memeriksa akses tautan...</span></span>';
+  try {
+    const h = await panggil('cekTautanDataset', url);
+    if (rapikan($('tautanDataset').value) !== url) return;
+    tautanCek = { url: url, ok: !!h.ok, pesan: h.pesan || '' };
+    if (h.ok) { st.className = 'bantu st ok'; st.textContent = h.teks; }
+    else { st.hidden = true; e.textContent = h.pesan; f.classList.add('salah'); $('tautanDataset').setAttribute('aria-invalid', 'true'); }
+  } catch (err) { st.className = 'bantu st'; st.textContent = 'Akses tautan belum bisa dicek sekarang; akan dicek lagi saat dikirim.'; tautanCek.ok = null; }
+}
+$('tautanDataset').addEventListener('change', cekTautan);
+$('tautanDataset').addEventListener('blur', cekTautan);
+
+const KET = { skripsi: 'Versi akhir setelah revisi.', dataset: 'Data mentah dan/atau hasil olahan. Bila lebih dari ' + CFG.kategori.dataset.batasMb + ' MB, jangan diunggah; isi tautan folder Google Drive di bawah.', kode: 'File .py atau .ipynb. Banyak file boleh dijadikan satu .zip.', poster: 'Versi Indonesia dan Inggris bila ada.' };
+const TAUTAN_SAJA = !!CFG.datasetTautanSaja;
+$('kats').innerHTML = Object.keys(CFG.kategori).filter(k => !(TAUTAN_SAJA && k === 'dataset')).map(k => {
+  const c = CFG.kategori[k];
+  return '<div class="kat f" data-f="b-' + k + '"><span class="lbl" id="l-' + k + '">' + c.label + '</span>' +
+    '<div class="bantu">' + KET[k] + ' Format: ' + c.ekst.map(e => '.' + e).join(' ') + '. Maks ' + c.batasMb + ' MB per berkas.</div>' +
+    '<label class="pilih" style="margin-top:8px">Pilih berkas<input type="file" multiple data-k="' + k + '" ' + (k === 'skripsi' || k === 'poster' ? 'accept="' + c.ekst.map(e => '.' + e).join(',') + '" ' : '') + 'aria-describedby="l-' + k + ' e-b-' + k + '"></label>' +
+    '<ul class="daftar" id="d-' + k + '"></ul><div class="pesan" id="e-b-' + k + '"></div></div>';
+}).join('');
+// Mode tautan saja: kolom tautan menggantikan bagian Dataset, tepat sesudah Naskah skripsi.
+if (TAUTAN_SAJA) {
+  const ft = document.querySelector('[data-f="tautanDataset"]');
+  ft.className = 'kat f'; ft.style.marginTop = '';
+  ft.querySelector('label').innerHTML = 'Dataset <span class="opsi">(tautan, tidak diunggah)</span>';
+  $('d-skripsi').closest('.kat').after(ft);
+}
+
+// Mode satu tautan folder: unggah per berkas disembunyikan, diganti daftar isi wajib dan satu kolom tautan.
+const MODE_FOLDER = !!CFG.modeFolder;
+if (MODE_FOLDER) {
+  $('kats').hidden = true;
+  document.querySelector('[data-f="tautanDataset"]').hidden = true;
+  $('susulan').closest('.cek').hidden = true;
+  $('mode-folder').hidden = false;
+  $('blok-berkas').querySelector('h2').textContent = 'Folder CD Skripsi';
+  document.querySelector('label[for="setuju"]').textContent = 'Saya menyatakan isi folder ini adalah versi akhir skripsi saya dan sudah disetujui pembimbing.';
+  if (CFG.emailBagi) $('b-email2').textContent = 'tambahkan ' + CFG.emailBagi + ' sebagai Pelihat (atau ubah Akses umum menjadi "Siapa saja yang memiliki link")';
+  (CFG.jenisSkripsi || []).forEach(j => { const o = document.createElement('option'); o.value = j.kunci; o.textContent = j.label; $('jenis').append(o); });
+  gambarStruktur();
+  $('jenis').addEventListener('change', () => { gambarStruktur(); $('e-jenis').textContent = ''; document.querySelector('[data-f="jenis"]').classList.remove('salah'); });
+}
+// Jenis skripsi yang dipilih (null bila belum dipilih).
+function jenisDipilih() { return (CFG.jenisSkripsi || []).find(j => j.kunci === $('jenis').value) || null; }
+// Daftar isi folder mengikuti jenis skripsi; sebelum dipilih, tampilkan struktur analisis data.
+function gambarStruktur() {
+  const j = jenisDipilih();
+  $('struktur').innerHTML = '';
+  ((j && j.struktur) || CFG.strukturFolder || []).forEach(b => {
+    const li = document.createElement('li');
+    li.append(b.label + ' ');
+    const o = document.createElement('span'); o.className = 'opsi'; o.textContent = b.wajib ? '(wajib) ' : '(tidak wajib) '; li.append(o);
+    const c = document.createElement('code'); c.textContent = b.contoh; li.append(c);
+    $('struktur').append(li);
+  });
+}
+
+// CAPTCHA Cloudflare Turnstile, hanya bila koordinator mengisi site key. Token sekali pakai, jadi diulang setelah dipakai.
+let idCaptcha = null;
+if (CFG.turnstile) {
+  $('captcha').hidden = false;
+  window.mulaiCaptcha = () => { idCaptcha = turnstile.render('#captcha', { sitekey: CFG.turnstile, language: 'id' }); };
+  const sc = document.createElement('script');
+  sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=mulaiCaptcha&render=explicit'; sc.async = true;
+  document.head.append(sc);
+}
+function ambilCaptcha() { try { return idCaptcha !== null ? turnstile.getResponse(idCaptcha) || '' : ''; } catch (e) { return ''; } }
+function ulangCaptcha() { try { if (idCaptcha !== null) turnstile.reset(idCaptcha); } catch (e) {} }
+
+// Kode verifikasi ke email kampus. Token berlaku 2 jam untuk email yang sama.
+let otpToken = '', otpEmail = '';
+if (CFG.otp) $('otp').hidden = false;
+$('maksAi').textContent = CFG.batasAiNim || 3;
+function aturOtp(teks, kelas) { $('st-otp').className = 'bantu st' + (kelas ? ' ' + kelas : ''); $('st-otp').textContent = teks || ''; }
+$('btnOtp').addEventListener('click', async () => {
+  const email = rapikan($('email').value).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email)) { aturOtp('Isi email kampus yang valid dulu.', 'gagal'); return; }
+  $('btnOtp').disabled = true; aturOtp('Mengirim kode...');
+  try {
+    const r = await panggil('kirimOtp', email, rapikan($('nim').value), ambilCaptcha());
+    ulangCaptcha();
+    aturOtp(r.pesan, r.ok ? '' : 'gagal');
+    if (r.ok) { $('kodeOtp').hidden = false; $('btnVerif').hidden = false; $('btnOtp').textContent = 'Kirim ulang kode'; $('kodeOtp').focus(); }
+  } catch (e) { aturOtp('Kode gagal dikirim: ' + e.message, 'gagal'); }
+  $('btnOtp').disabled = false;
+});
+$('btnVerif').addEventListener('click', async () => {
+  const email = rapikan($('email').value).toLowerCase();
+  $('btnVerif').disabled = true;
+  try {
+    const r = await panggil('verifikasiOtp', email, $('kodeOtp').value);
+    if (r.ok) {
+      otpToken = r.token; otpEmail = email; aturOtp('Email terverifikasi.', 'ok');
+      $('kodeOtp').hidden = true; $('btnVerif').hidden = true; $('btnOtp').hidden = true;
+      $('e-email').textContent = ''; document.querySelector('[data-f="email"]').classList.remove('salah');
+    } else aturOtp(r.pesan, 'gagal');
+  } catch (e) { aturOtp('Verifikasi gagal: ' + e.message, 'gagal'); }
+  $('btnVerif').disabled = false;
+});
+$('kodeOtp').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('btnVerif').click(); } });
+$('email').addEventListener('input', () => {
+  if (otpToken && rapikan($('email').value).toLowerCase() !== otpEmail) { otpToken = ''; $('btnOtp').hidden = false; $('btnOtp').textContent = 'Kirim kode verifikasi'; aturOtp('Email berubah, verifikasi ulang.'); }
+});
+
+const FASE = [['email', 'Email kampus terverifikasi'], ['folder', 'Folder CD Skripsi'], ['naskah', 'Naskah skripsi'], ['identitas', 'Nama dan NIM di halaman judul'],
+  ['poster', 'Poster Indonesia dan Inggris'], ['kode', 'Notebook / script'], ['dataset', 'Dataset'], ['publikasi', 'Tautan publikasi'],
+  ['ganda', 'Bukan salinan kiriman mahasiswa lain'], ['arsip', 'Disalin ke arsip Prodi'], ['ai', 'Tinjauan AI'], ['tt', 'Tanda terima']];
+const FASE_CEK = ['folder', 'naskah', 'identitas', 'poster', 'kode', 'dataset', 'publikasi', 'ganda'];
+const KATA_FASE = { menunggu: 'Menunggu', jalan: 'Memeriksa', selesai: 'Selesai', gagal: 'Gagal', lewati: 'Dilewati', tunggu: 'Dicek koordinator', antre: 'Dalam antrean' };
+const IKON_FASE = { menunggu: '', jalan: '', selesai: '\u2713', gagal: '\u2715', lewati: '\u2013', tunggu: '\u2026', antre: '\u2026' };
+function gambarFase() {
+  $('fase-list').innerHTML = '';
+  const j = jenisDipilih();
+  FASE.forEach(([k, l]) => {
+    if (j && k === 'kode') l = j.faseKode;
+    if (j && k === 'dataset') l = j.faseData;
+    const li = document.createElement('li'); li.dataset.k = k;
+    ['ik', 'lb', 'st', 'dt'].forEach(c => { const sp = document.createElement('span'); sp.className = c; li.append(sp); });
+    li.querySelector('.ik').setAttribute('aria-hidden', 'true'); li.querySelector('.lb').textContent = l;
+    $('fase-list').append(li); setFase(k, 'menunggu');
+  });
+  $('fase').hidden = false;
+}
+function setFase(k, s, detail) {
+  const li = document.querySelector('#fase-list li[data-k="' + k + '"]');
+  if (!li) return;
+  li.dataset.s = s; li.querySelector('.ik').textContent = IKON_FASE[s]; li.querySelector('.st').textContent = KATA_FASE[s]; li.querySelector('.dt').textContent = detail || '';
+}
+// Memeriksa folder per fase; fase lain tetap diperiksa walau satu gagal, agar semua kekurangan terlihat sekaligus.
+// Sisa kesempatan tinjauan AI hari ini, ditampilkan di fase "Tinjauan AI".
+function teksSisaAi(a) { return a ? 'Sisa kesempatan tinjauan AI hari ini: ' + a.sisa + ' dari ' + a.maks + '.' : ''; }
+async function ambilSisa(nim) {
+  try { const r = await panggil('sisaKesempatan', nim); return r && r.ok ? r : null; } catch (e) { return null; }
+}
+async function periksaPerFase(url, nim, nama, cekSaja) {
+  gambarFase();
+  $('fase').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  let lolos = true;
+  const sisa = await ambilSisa(nim);
+  if (sisa && sisa.ai) setFase('ai', 'menunggu', teksSisaAi(sisa.ai));
+  if (!CFG.otp) setFase('email', 'lewati', 'Verifikasi email tidak diaktifkan.');
+  else if (otpToken && otpEmail === rapikan($('email').value).toLowerCase()) setFase('email', 'selesai', otpEmail);
+  else if (cekSaja) setFase('email', 'lewati', 'Tidak perlu untuk cek kelengkapan; wajib saat kirim berkas.');
+  else { setFase('email', 'menunggu', 'Belum diverifikasi. Tekan "Kirim kode verifikasi" di bawah kolom email.'); lolos = false; }
+  const opsi = { otpToken: otpToken, email: otpEmail, captcha: ambilCaptcha() };
+  for (const k of FASE_CEK) {
+    setFase(k, 'jalan');
+    let r;
+    try { r = await panggil('periksaBagian', url, nim, k, nama, $('jenis').value, opsi); } catch (e) { r = { ok: false, galat: ['Server tidak bisa dihubungi (' + e.message + '). Coba lagi.'] }; }
+    if (k === 'folder') { ulangCaptcha(); opsi.captcha = ''; if (r.sesi) opsi.sesi = r.sesi; }
+    if (r.ok) setFase(k, r.dilewati ? 'lewati' : r.tunggu ? 'tunggu' : 'selesai', r.detail);
+    else { setFase(k, 'gagal', (r.galat || []).join(' ')); lolos = false; if (k === 'folder') break; }
+  }
+  if (cekSaja) {
+    setFase('arsip', 'lewati', 'Cek kelengkapan saja, tidak disimpan.');
+    setFase('ai', 'lewati', (lolos ? 'Folder siap dikirim. ' : 'Perbaiki fase yang gagal dulu. ') + teksSisaAi(sisa && sisa.ai));
+    setFase('tt', 'lewati', 'Terbit setelah berkas benar-benar dikirim dan lolos tinjauan.');
+  } else if (sisa && sisa.ai && sisa.ai.sisa <= 0) {
+    setFase('ai', 'gagal', 'Kesempatan tinjauan AI untuk NIM ini hari ini sudah habis (' + sisa.ai.maks + ' kali). Kirim lagi besok; "Cek kelengkapan saja" tetap bisa dipakai.');
+    lolos = false;
+  }
+  return lolos;
+}
+$('btnPeriksa').addEventListener('click', async () => {
+  const url = rapikan($('tautanFolder').value);
+  if (!$('jenis').value) { tampilkanGalat({ jenis: 'Pilih jenis skripsi dulu.' }); return; }
+  if (!/^https:\/\/\S+$/.test(url)) { tampilkanGalat({ tautanFolder: 'Isi tautan folder Google Drive CD Skripsi.' }); return; }
+  tampilkanGalat({});
+  $('btnPeriksa').disabled = true;
+  try { await periksaPerFase(url, rapikan($('nim').value), rapikan($('nama').value), true); } finally { $('btnPeriksa').disabled = false; }
+});
+async function kirimModeFolder(d) {
+  kunci(true);
+  const lolos = await periksaPerFase(rapikan(d.tautanFolder), rapikan(d.nim), rapikan(d.nama));
+  if (!lolos) { kunci(false); return; }
+  setFase('arsip', 'jalan', 'Menyalin naskah, poster, dan notebook ke arsip Prodi.');
+  let h;
+  try { h = await panggil('kirimFolder', d); } catch (e) { setFase('arsip', 'gagal', e.message); kunci(false); return; }
+  if (h.ok === false) {
+    setFase('arsip', 'gagal', Object.values(h.galat || {}).concat(h.galatBerkas || []).join(' '));
+    tampilkanGalat(h.galat || {}, h.galatBerkas); kunci(false); return;
+  }
+  setFase('arsip', 'selesai', 'Berkas tersimpan; dataset dicatat lewat tautan.');
+  if (h.mode === 'langsung') { setFase('ai', 'lewati', 'Tinjauan AI tidak aktif.'); setFase('tt', 'selesai', 'No. ' + h.tandaTerima.nomor); tampilkanHasil(h.tandaTerima); return; }
+  setFase('ai', 'jalan', 'Biasanya 1 sampai 3 menit. ' + teksSisaAi(h.sisaAi));
+  await tinjau(h.nim, normWa(d.wa));
+}
+
+function gambarDaftar(k) {
+  const ul = $('d-' + k);
+  ul.innerHTML = '';
+  berkas[k].forEach((f, i) => {
+    const li = document.createElement('li');
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = f.name;
+    const ct = catatanFile.get(f);
+    if (ct) { const c = document.createElement('span'); c.className = 'cat' + (ct.p.length ? ' p' : ''); c.textContent = ct.p.length ? 'Perhatian: ' + ct.p.join('; ') : (ct.info || 'Isi berkas terbaca'); nm.append(c); }
+    const uk = document.createElement('span'); uk.className = 'uk'; uk.textContent = ukuran(f.size);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hapus'; b.textContent = 'Hapus';
+    b.setAttribute('aria-label', 'Hapus ' + f.name);
+    b.addEventListener('click', () => { berkas[k].splice(i, 1); gambarDaftar(k); });
+    li.append(nm, uk, b); ul.append(li);
+  });
+}
+
+async function periksaFile(k, f) {
+  const e = ekst(f.name);
+  const awal = new Uint8Array(await f.slice(0, 4096).arrayBuffer());
+  const akhir = f.size > 4096 ? new Uint8Array(await f.slice(Math.max(0, f.size - 65536)).arrayBuffer()) : awal;
+  const n = bacaTeksBatas_(jenisTeks_(k, e), f.size);
+  const teks = n ? await f.slice(0, n).text() : null;
+  return periksaIsi_(k, e, f.size, awal, akhir, teks, n < f.size);
+}
+
+document.querySelectorAll('input[type=file]').forEach(inp => inp.addEventListener('change', async () => {
+  const k = inp.dataset.k, c = CFG.kategori[k], tolak = [];
+  const pilihan = Array.from(inp.files);
+  inp.value = '';
+  $('e-b-' + k).textContent = pilihan.length ? 'Memeriksa isi berkas...' : '';
+  for (const f of pilihan) {
+    if (c.ekst.indexOf(ekst(f.name)) < 0) { tolak.push(f.name + ': tipe tidak diterima'); continue; }
+    if (!f.size) { tolak.push(f.name + ': berkas kosong'); continue; }
+    if (f.size > c.batasMb * 1048576) { tolak.push(f.name + ': lebih dari ' + c.batasMb + ' MB'); continue; }
+    if (berkas[k].some(x => x.name === f.name && x.size === f.size)) continue;
+    let h;
+    try { h = await periksaFile(k, f); } catch (err) { h = { g: ['tidak bisa dibaca'], p: [] }; }
+    if (h.g.length) { tolak.push(f.name + ' ditolak: ' + h.g.join('; ')); continue; }
+    catatanFile.set(f, h);
+    berkas[k].push(f);
+  }
+  $('e-b-' + k).textContent = tolak.join('. ');
+  if (berkas[k].length) document.querySelector('[data-f="b-' + k + '"]').classList.remove('salah');
+  gambarDaftar(k);
+}));
+
+function ambilData() {
+  const d = {};
+  MEDAN.forEach(m => d[m] = $(m).value);
+  d.susulan = $('susulan').checked; d.setuju = $('setuju').checked; d.otpToken = otpToken;
+  return d;
+}
+
+function validasi(d) {
+  const g = {}, x = {};
+  MEDAN.forEach(m => x[m] = rapikan(d[m]));
+  x.nim = x.nim.replace(/\s/g, ''); x.email = x.email.toLowerCase(); x.wa = normWa(d.wa);
+  if (!/^[A-Za-zÀ-ɏ' .,-]{3,100}$/.test(x.nama)) g.nama = 'Nama 3 sampai 100 huruf, tanpa angka.';
+  if (!new RegExp(CFG.polaNim).test(x.nim)) g.nim = 'NIM harus berupa angka sesuai format NIM UNAIR.';
+  const th = Number(x.angkatan);
+  if (!/^[0-9]{4}$/.test(x.angkatan) || th < 2005 || th > CFG.tahunIni) g.angkatan = 'Angkatan berupa tahun 4 digit.';
+  if (x.judul.length < 10) g.judul = 'Judul minimal 10 karakter.';
+  if (String(d.abstrak || '').trim().split(/\s+/).filter(Boolean).length < 80) g.abstrak = 'Tempel abstrak skripsi lengkap (minimal 80 kata).';
+  if (x.pembimbing1.length < 3) g.pembimbing1 = 'Isi nama dosen pembimbing 1.';
+  if (CFG.awalanNim && !g.nim && !CFG.awalanNim.split(',').map(a => a.trim()).filter(Boolean).some(a => x.nim.startsWith(a))) g.nim = 'NIM ini bukan NIM Prodi Sistem Informasi. Hubungi koordinator bila keliru.';
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(x.email)) g.email = 'Format email tidak valid.';
+  else if (CFG.domainEmail && !(x.email.endsWith('@' + CFG.domainEmail) || x.email.endsWith('.' + CFG.domainEmail))) g.email = 'Gunakan email @' + CFG.domainEmail + '.';
+  if (CFG.otp && !g.email && (!otpToken || otpEmail !== x.email)) g.email = 'Verifikasi email dulu: tekan "Kirim kode verifikasi", lalu masukkan kode dari email.';
+  if (!/^628[0-9]{7,11}$/.test(x.wa)) g.wa = 'Nomor WhatsApp tidak valid (contoh 081234567890).';
+  if (x.tautanDataset && !/^https:\/\/\S+$/.test(x.tautanDataset)) g.tautanDataset = 'Tautan harus diawali https://';
+  else if (x.tautanDataset && tautanCek.url === x.tautanDataset && tautanCek.ok === false) g.tautanDataset = tautanCek.pesan;
+  if (CFG.perluKode && !x.kodeAkses) g.kodeAkses = 'Isi kode akses.';
+  if (!d.setuju) g.setuju = 'Centang pernyataan ini.';
+  if (MODE_FOLDER) {
+    if (!/^https:\/\/\S+$/.test(x.tautanFolder)) g.tautanFolder = 'Isi tautan folder Google Drive CD Skripsi.';
+    if (!x.jenis) g.jenis = 'Pilih jenis skripsi.';
+  } else if (!d.susulan) {
+    if (!berkas.skripsi.length) g['b-skripsi'] = 'Unggah naskah skripsi.';
+    if (TAUTAN_SAJA ? !x.tautanDataset : (!berkas.dataset.length && !x.tautanDataset)) g[TAUTAN_SAJA ? 'tautanDataset' : 'b-dataset'] = TAUTAN_SAJA ? 'Isi tautan dataset (Google Drive, Kaggle, Zenodo, atau figshare).' : 'Unggah dataset atau isi tautan dataset.';
+    if (!berkas.kode.length) g['b-kode'] = 'Unggah kode program.';
+    if (!berkas.poster.length) g['b-poster'] = 'Unggah poster.';
+  } else if (!Object.values(berkas).some(a => a.length) && !x.tautanDataset) g['b-skripsi'] = 'Pilih minimal satu berkas untuk dikirim.';
+  return g;
+}
+
+function tampilkanGalat(g, daftarLain) {
+  document.querySelectorAll('[data-f]').forEach(el => el.classList.remove('salah'));
+  document.querySelectorAll('.pesan').forEach(el => { el.textContent = ''; });
+  const kunci = Object.keys(g);
+  kunci.forEach(k => { const e = $('e-' + k); if (e) e.textContent = g[k]; const f = document.querySelector('[data-f="' + k + '"]'); if (f) f.classList.add('salah'); });
+  MEDAN.forEach(m => $(m).setAttribute('aria-invalid', g[m] ? 'true' : 'false'));
+  const r = $('ringkas');
+  const isi = kunci.map(k => g[k]).concat(daftarLain || []);
+  if (!isi.length) { r.hidden = true; return; }
+  r.innerHTML = '<b>Periksa kembali isian berikut:</b><ul></ul>';
+  isi.forEach(t => { const li = document.createElement('li'); li.textContent = t; r.querySelector('ul').append(li); });
+  r.hidden = false;
+  const pertama = kunci.length ? (document.querySelector('[data-f="' + kunci[0] + '"] input, [data-f="' + kunci[0] + '"] textarea') || $(kunci[0])) : null;
+  (pertama || r).focus && (pertama || r).focus();
+  if (!pertama) r.scrollIntoView({ block: 'center' });
+}
+
+function bacaPotongan(file, mulai) {
+  return new Promise((ok, gagal) => {
+    const fr = new FileReader();
+    fr.onload = () => ok(String(fr.result).split(',')[1] || '');
+    fr.onerror = () => gagal(new Error('Gagal membaca ' + file.name));
+    fr.readAsDataURL(file.slice(mulai, mulai + POTONG));
+  });
+}
+
+async function coba(fn, kali) {
+  for (let i = 1; ; i++) { try { return await fn(); } catch (e) { if (i >= kali) throw e; await new Promise(r => setTimeout(r, 1500 * i)); } }
+}
+
+function kemajuan(terkirim, total, teks) {
+  const p = total ? Math.round(terkirim / total * 100) : 100;
+  $('barIsi').style.width = p + '%';
+  document.querySelector('.bar').setAttribute('aria-valuenow', p);
+  $('progTeks').textContent = teks + ' (' + p + '%)';
+}
+
+function kunci(aktif) {
+  sibuk = aktif;
+  document.querySelectorAll('#form input, #form textarea, #form select, #form button').forEach(el => el.disabled = aktif);
+}
+
+$('form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (sibuk) return;
+  const d = ambilData();
+  const g = validasi(d);
+  if (Object.keys(g).length) { tampilkanGalat(g); return; }
+  tampilkanGalat({});
+  if (MODE_FOLDER) { await kirimModeFolder(d); return; }
+  const daftar = [];
+  Object.keys(berkas).forEach(k => berkas[k].forEach(f => daftar.push({ k, f })));
+  const rencana = daftar.map(x => ({ kategori: x.k, nama: x.f.name, ukuran: x.f.size, mime: x.f.type || 'application/octet-stream' }));
+  const total = daftar.reduce((s, x) => s + x.f.size, 0);
+  kunci(true); $('prog').hidden = false; kemajuan(0, total, 'Memeriksa data');
+  try {
+    const m = await panggil('mulaiPengiriman', d, rencana);
+    if (!m.ok) { kunci(false); $('prog').hidden = true; tampilkanGalat(m.galat || {}, m.galatBerkas); return; }
+    let terkirim = 0;
+    for (let i = 0; i < daftar.length; i++) {
+      const f = daftar[i].f;
+      const uid = await coba(() => panggil('mulaiUnggah', m.id, i), 3);
+      for (let mulai = 0; mulai < f.size; mulai += POTONG) {
+        const b64 = await bacaPotongan(f, mulai);
+        await coba(() => panggil('kirimPotongan', uid, b64, mulai), 3);
+        terkirim += Math.min(POTONG, f.size - mulai);
+        kemajuan(terkirim, total, 'Mengunggah ' + (i + 1) + ' dari ' + daftar.length + ': ' + f.name);
+      }
+    }
+    kemajuan(total, total, 'Menyimpan data');
+    const h = await panggil('selesaikanPengiriman', m.id);
+    if (h.mode === 'langsung') { tampilkanHasil(h.tandaTerima); return; }
+    await tinjau(h.nim, normWa(d.wa));
+  } catch (e) {
+    kunci(false);
+    tampilkanGalat({}, ['Pengiriman gagal: ' + (e && e.message ? e.message : e) + '. Berkas yang sudah terunggah tetap tersimpan; coba kirim ulang berkas yang belum.']);
+  }
+});
+
+async function tinjau(nim, wa) {
+  $('form').hidden = true;
+  $('tj-judul').textContent = 'Berkas tersimpan, sedang diperiksa kesesuaiannya';
+  $('tj-tunggu').hidden = false; $('tj-teks').textContent = ''; $('tj-list').innerHTML = ''; $('tj-perbaiki').hidden = true;
+  $('tinjau').hidden = false; $('tinjau').focus();
+  sibuk = false;
+  // Bertanya berkala: bila slot AI penuh, kiriman antre dan posisinya ditampilkan.
+  const mulai = Date.now(), JEDA = 20000, BATAS = 15 * 60 * 1000;
+  let s = null, galat = 0;
+  for (;;) {
+    try { s = await panggil('tinjauSekarang', nim, wa, otpToken); galat = 0; } catch (e) { s = null; galat++; }
+    if (s && (!s.ok || s.ai !== 'Menunggu tinjauan')) break;
+    if (galat >= 4 || Date.now() - mulai > BATAS) break;
+    if (s && s.kuota) {
+      const t = 'Anggaran tinjauan AI hari ini sudah habis. Kiriman Anda tersimpan dan ditinjau otomatis besok pagi; hasil dan tanda terima dikirim ke email. Halaman ini boleh ditutup.';
+      setFase('ai', 'antre', t); $('tj-tunggu-teks').textContent = t; break;
+    }
+    if (s && s.antre) {
+      const t = 'Dalam antrean, posisi ' + s.posisi + '. Halaman ini boleh ditutup; hasil dan tanda terima tetap dikirim ke email.';
+      setFase('ai', 'antre', t); $('tj-tunggu-teks').textContent = t;
+    } else {
+      setFase('ai', 'jalan', 'Sedang ditinjau. Biasanya 1 sampai 3 menit.');
+      $('tj-tunggu-teks').textContent = 'Sedang ditinjau. Biasanya 1 sampai 3 menit; hasilnya juga dikirim ke email.';
+    }
+    await new Promise(r => setTimeout(r, JEDA));
+  }
+  tampilkanTinjauan(s);
+}
+
+function tampilkanTinjauan(s) {
+  $('tj-tunggu').hidden = true;
+  const ai = s && s.ai;
+  if (s && s.tandaTerima) { setFase('ai', 'selesai', ai || 'Sesuai'); setFase('tt', 'selesai', 'No. ' + s.tandaTerima.nomor); }
+  else if (ai === 'Perlu perbaikan') { setFase('ai', 'gagal', 'Perlu perbaikan, lihat daftar di bawah.'); setFase('tt', 'menunggu', 'Terbit setelah perbaikan lolos pemeriksaan.'); }
+  else if (ai === 'Ditolak koordinator') { setFase('ai', 'gagal', 'Ditolak koordinator.'); setFase('tt', 'menunggu'); }
+  else if (s && s.kuota) { setFase('tt', 'menunggu', 'Dikirim ke email setelah tinjauan besok.'); }
+  else if (ai === 'Menunggu tinjauan' || !s || !s.ok) { setFase('ai', 'antre', 'Masih dalam antrean. Hasil dan tanda terima dikirim ke email; bisa juga dipantau di tab Cek status.'); setFase('tt', 'menunggu', 'Dikirim ke email setelah tinjauan selesai.'); }
+  else { setFase('ai', 'tunggu', 'Diteruskan ke koordinator untuk diperiksa.'); setFase('tt', 'menunggu', 'Dikirim ke email setelah disetujui.'); }
+  if (s && s.tandaTerima) { $('tinjau').hidden = true; tampilkanHasil(s.tandaTerima); return; }
+  if (ai === 'Perlu perbaikan') {
+    $('tj-judul').textContent = 'Berkas perlu diperbaiki';
+    $('tj-teks').textContent = 'Hasil pemeriksaan menemukan hal berikut. Tanda terima terbit setelah perbaikan dikirim dan lolos pemeriksaan. Bila menurut Anda penilaian ini keliru, hubungi koordinator.';
+    $('tj-list').innerHTML = '';
+    (s.perbaikan || []).forEach(t => { const li = document.createElement('li'); li.textContent = t; $('tj-list').append(li); });
+    $('tj-perbaiki').hidden = false;
+  } else if (ai === 'Ditolak koordinator') {
+    $('tj-judul').textContent = 'Berkas belum diterima koordinator';
+    $('tj-teks').textContent = 'Silakan hubungi koordinator untuk penjelasannya, lalu kirim ulang berkas.';
+    $('tj-perbaiki').hidden = false;
+  } else if (ai === 'Menunggu tinjauan' || !s || !s.ok) {
+    $('tj-judul').textContent = s && s.kuota ? 'Berkas tersimpan, ditinjau besok pagi' : 'Berkas tersimpan, tinjauan masih antre';
+    $('tj-teks').textContent = s && s.kuota ? 'Anggaran tinjauan AI hari ini sudah habis. Kiriman Anda tidak perlu dikirim ulang: tinjauan berjalan otomatis setelah pukul 00.10 WIB, lalu hasil dan tanda terima dikirim ke email Anda.' : 'Banyak kiriman sedang ditinjau. Halaman ini boleh ditutup: hasil tinjauan dan tanda terima akan dikirim ke email Anda, dan bisa dipantau di tab Cek status.';
+  } else {
+    $('tj-judul').textContent = 'Berkas diteruskan ke koordinator';
+    $('tj-teks').textContent = 'Pemeriksaan otomatis belum bisa memastikan kesesuaian berkas, jadi koordinator akan memeriksanya. Tanda terima dikirim ke email Anda setelah disetujui. Anda juga bisa memantaunya di tab Cek status.';
+  }
+}
+
+$('tj-perbaiki').addEventListener('click', () => { $('tinjau').hidden = true; $('h-lagi').click(); });
+
+function tampilkanHasil(h) {
+  $('form').hidden = true;
+  $('h-nomor').textContent = h.nomor;
+  $('h-status').textContent = h.status || 'Diterima';
+  $('h-email').textContent = h.emailOk === false ? 'Email gagal dikirim. Unduh PDF di bawah.' : 'Tanda terima dikirim ke email Anda.';
+  $('h-wa').textContent = h.waOtomatis ? 'Tanda terima terkirim ke WhatsApp Anda.' : 'Tekan tombol WhatsApp di bawah untuk menyimpan tanda terima di chat Anda sendiri.';
+  const bytes = Uint8Array.from(atob(h.pdfBase64), c => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  const a = $('h-pdf'); a.href = url; a.download = h.namaPdf;
+  $('h-walink').href = 'https://wa.me/' + encodeURIComponent(h.wa) + '?text=' + encodeURIComponent(h.pesanWa);
+  sibuk = false;
+  $('hasil').hidden = false; $('hasil').focus();
+  try { localStorage.removeItem('draf-skripsi'); } catch (e) {}
+}
+
+$('h-lagi').addEventListener('click', () => {
+  Object.keys(berkas).forEach(k => { berkas[k] = []; gambarDaftar(k); });
+  $('setuju').checked = false; $('susulan').checked = true;
+  $('hasil').hidden = true; $('fase').hidden = true; $('form').hidden = false; $('prog').hidden = true; kunci(false);
+  $('blok-berkas').scrollIntoView();
+});
+
+window.addEventListener('beforeunload', e => { if (sibuk) { e.preventDefault(); e.returnValue = ''; } });
+
+try {
+  const s = JSON.parse(localStorage.getItem('draf-skripsi') || '{}');
+  MEDAN.forEach(m => { if (s[m] && m !== 'kodeAkses') $(m).value = s[m]; });
+  if (MODE_FOLDER) gambarStruktur();
+} catch (e) {}
+$('form').addEventListener('input', () => {
+  try { const d = ambilData(); delete d.kodeAkses; delete d.otpToken; localStorage.setItem('draf-skripsi', JSON.stringify(d)); } catch (e) {}
+});
+
+const tabs = [['t-kirim', 'p-kirim'], ['t-status', 'p-status']];
+tabs.forEach(([t, p], i) => {
+  $(t).addEventListener('click', () => tabs.forEach(([t2, p2]) => { $(t2).setAttribute('aria-selected', t2 === t); $(p2).hidden = t2 !== t; }));
+  $(t).addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = tabs[(i + 1) % 2][0]; $(n).click(); $(n).focus(); } });
+});
+
+$('formStatus').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const out = $('sHasil');
+  out.textContent = 'Memuat...';
+  $('btnStatus').disabled = true;
+  try {
+    const r = await panggil('cekStatus', $('sNim').value, $('sWa').value, otpToken);
+    out.innerHTML = '';
+    if (!r.ok) { out.textContent = r.pesan; return; }
+    const dl = document.createElement('dl'); dl.className = 'kv';
+    [['Nama', r.nama], ['Judul', r.judul], ['Terakhir kirim', r.waktu + ' WIB'], ['Naskah', r.naskah + ' berkas'], ['Dataset', TAUTAN_SAJA ? (r.tautan ? 'tautan' : '-') : r.dataset + ' berkas' + (r.tautan ? ' + tautan' : '')],
+     ['Kode', r.kode + ' berkas'], ['Poster', r.poster + ' berkas'], ['Kelengkapan', r.status], ['Pemeriksaan', r.ai || '-'], ['No. tanda terima', r.nomor || 'Belum terbit']].forEach(([a, b]) => {
+      const dt = document.createElement('dt'); dt.textContent = a; const dd = document.createElement('dd'); dd.textContent = b; dl.append(dt, dd);
+    });
+    out.append(dl);
+    if (r.perbaikan && r.perbaikan.length && r.ai === 'Perlu perbaikan') {
+      const p = document.createElement('p'); p.textContent = 'Yang perlu diperbaiki:'; const ul = document.createElement('ul');
+      r.perbaikan.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
+      out.append(p, ul);
+    }
+    if (r.tandaTerima && r.tandaTerima.kirimUlang) {
+      // PDF hanya diunduh langsung setelah verifikasi email; selain itu dikirim ulang ke email terdaftar.
+      const box = document.createElement('div'); box.className = 'aksi';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sekunder'; b.textContent = 'Kirim ulang tanda terima ke email';
+      const st = document.createElement('p'); st.className = 'bantu'; st.setAttribute('aria-live', 'polite');
+      st.textContent = 'Tanda terima No. ' + r.tandaTerima.nomor + ' dikirim ke email terdaftar (' + r.tandaTerima.email + ').';
+      b.addEventListener('click', async () => {
+        b.disabled = true; st.textContent = 'Mengirim...';
+        try { const k = await panggil('kirimUlangTandaTerima', $('sNim').value, $('sWa').value); st.textContent = k.pesan; }
+        catch (e) { st.textContent = 'Gagal mengirim. Coba lagi.'; }
+        b.disabled = false;
+      });
+      box.append(b); out.append(box, st);
+    } else if (r.tandaTerima) {
+      const bytes = Uint8Array.from(atob(r.tandaTerima.pdfBase64), c => c.charCodeAt(0));
+      const box = document.createElement('div'); box.className = 'aksi';
+      const a = document.createElement('a'); a.className = 'sekunder'; a.textContent = 'Unduh tanda terima (PDF)';
+      a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); a.download = r.tandaTerima.namaPdf;
+      const w = document.createElement('a'); w.className = 'sekunder'; w.textContent = 'Simpan tanda terima ke WhatsApp'; w.target = '_blank'; w.rel = 'noopener';
+      w.href = 'https://wa.me/' + encodeURIComponent(r.tandaTerima.wa) + '?text=' + encodeURIComponent(r.tandaTerima.pesanWa);
+      box.append(a, w); out.append(box);
+    }
+  } catch (e) { out.textContent = 'Gagal memuat status. Coba lagi.'; }
+  finally { $('btnStatus').disabled = false; }
+});
+}
+</script>
+</body>
+</html>
