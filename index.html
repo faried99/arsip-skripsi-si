@@ -143,8 +143,8 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;overflow-wrap:anywhere}
  <section class="blok" id="blok-berkas">
   <h2>Berkas</h2>
   <div id="mode-folder" hidden>
-   <div class="f" data-f="jenis"><label for="jenis">Jenis skripsi</label><select id="jenis" aria-describedby="b-jenis e-jenis"><option value="">Pilih jenis skripsi</option></select>
-    <div class="bantu" id="b-jenis">Menentukan isi folder yang wajib dan cara pemeriksaannya. Pilih yang paling dekat dengan skripsi Anda.</div><div class="pesan" id="e-jenis"></div></div>
+   <div class="f" data-f="jenis"><label for="jenis">Jenis skripsi</label><select id="jenis" aria-describedby="b-jenis e-jenis"></select>
+    <div class="bantu" id="b-jenis">Menentukan isi folder yang wajib dan cara pemeriksaannya. Biarkan "Deteksi otomatis" bila ragu; jenis ditebak dari isi folder, judul, dan abstrak. Bila Anda memilih sendiri dan isinya tidak cocok, koordinator akan mengecek.</div><div class="pesan" id="e-jenis"></div></div>
    <p style="margin-top:0">Kirim semua berkas dalam <b>satu folder Google Drive</b> bernama <b>CD Skripsi_NIM_Nama</b>, misalnya <code id="contohFolder">CD Skripsi_187221030_Calvin</code>. Isi folder:</p>
    <ul class="struktur" id="struktur"></ul>
    <p class="bantu">Setelah lengkap, klik kanan folder &gt; Bagikan, lalu <span id="b-email2">ubah Akses umum menjadi "Siapa saja yang memiliki link"</span>, dan tempel tautan folder di bawah.</p>
@@ -361,6 +361,11 @@ const FASE = [['email', 'Email kampus terverifikasi'], ['folder', 'Folder CD Skr
 const FASE_CEK = ['folder', 'naskah', 'identitas', 'poster', 'kode', 'dataset', 'publikasi', 'ganda'];
 const KATA_FASE = { menunggu: 'Menunggu', jalan: 'Memeriksa', selesai: 'Selesai', gagal: 'Gagal', lewati: 'Dilewati', tunggu: 'Dicek koordinator', antre: 'Dalam antrean' };
 const IKON_FASE = { menunggu: '', jalan: '', selesai: '\u2713', gagal: '\u2715', lewati: '\u2013', tunggu: '\u2026', antre: '\u2026' };
+// Setelah folder terbaca, label fase kode dan dataset mengikuti jenis yang terdeteksi.
+function labelJenisFase(kunci) {
+  const j = (CFG.jenisSkripsi || []).find(x => x.kunci === kunci); if (!j) return;
+  [['kode', j.faseKode], ['dataset', j.faseData]].forEach(([k, l]) => { const li = $('fase-list').querySelector('li[data-k="' + k + '"]'); if (li) li.querySelector('.lb').textContent = l; });
+}
 function gambarFase() {
   $('fase-list').innerHTML = '';
   const j = jenisDipilih();
@@ -395,12 +400,12 @@ async function periksaPerFase(url, nim, nama, cekSaja) {
   else if (otpToken && otpEmail === rapikan($('email').value).toLowerCase()) setFase('email', 'selesai', otpEmail);
   else if (cekSaja) setFase('email', 'lewati', 'Tidak perlu untuk cek kelengkapan; wajib saat kirim berkas.');
   else { setFase('email', 'menunggu', 'Belum diverifikasi. Tekan "Kirim kode verifikasi" di bawah kolom email.'); lolos = false; }
-  const opsi = { otpToken: otpToken, email: otpEmail, captcha: ambilCaptcha() };
+  const opsi = { otpToken: otpToken, email: otpEmail, captcha: ambilCaptcha(), judul: rapikan($('judul').value), abstrak: $('abstrak').value };
   for (const k of FASE_CEK) {
     setFase(k, 'jalan');
     let r;
     try { r = await panggil('periksaBagian', url, nim, k, nama, $('jenis').value, opsi); } catch (e) { r = { ok: false, galat: ['Server tidak bisa dihubungi (' + e.message + '). Coba lagi.'] }; }
-    if (k === 'folder') { ulangCaptcha(); opsi.captcha = ''; if (r.sesi) opsi.sesi = r.sesi; }
+    if (k === 'folder') { ulangCaptcha(); opsi.captcha = ''; if (r.sesi) opsi.sesi = r.sesi; if (r.ok && r.jenis) labelJenisFase(r.jenis); }
     if (r.ok) setFase(k, r.dilewati ? 'lewati' : r.tunggu ? 'tunggu' : 'selesai', r.detail);
     else { setFase(k, 'gagal', (r.galat || []).join(' ')); lolos = false; if (k === 'folder') break; }
   }
@@ -496,7 +501,7 @@ function validasi(d) {
   const g = {}, x = {};
   MEDAN.forEach(m => x[m] = rapikan(d[m]));
   x.nim = x.nim.replace(/\s/g, ''); x.email = x.email.toLowerCase(); x.wa = normWa(d.wa);
-  if (!/^[A-Za-zÀ-ɏ' .,-]{3,100}$/.test(x.nama)) g.nama = 'Nama 3 sampai 100 huruf, tanpa angka.';
+  if (!/^[A-Za-z\u00C0-\u024F' .,-]{3,100}$/.test(x.nama)) g.nama = 'Nama 3 sampai 100 huruf, tanpa angka.';
   if (!new RegExp(CFG.polaNim).test(x.nim)) g.nim = 'NIM harus berupa angka sesuai format NIM UNAIR.';
   const th = Number(x.angkatan);
   if (!/^[0-9]{4}$/.test(x.angkatan) || th < 2005 || th > CFG.tahunIni) g.angkatan = 'Angkatan berupa tahun 4 digit.';
