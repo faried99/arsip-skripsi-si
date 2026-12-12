@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Dashboard Koordinator Berkas Skripsi Prodi SI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Membaca ini sebagai: dashboard internal untuk koordinator poster, gaya formulir kampus yang sama dengan halaman
+   mahasiswa (biru tua UNAIR, kuning hanya untuk satu aksen), dial ENERGY 1 / RHYTHM 1 / MOTION 1.
+   Titik fokus: angka "Perlu keputusan Bapak", satu-satunya yang diberi kuning, karena itu yang menunggu tindakan.
+   Layout: angka ringkas di atas, lalu kuota hari ini, lalu daftar kiriman yang bisa disaring; urutan = urutan kerja koordinator.
+   Huruf dan warna diambil dari halaman unggah supaya terasa satu aplikasi. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f5f7,#0f1522);--panel:light-dark(#fff,#18213a);--ink:light-dark(#141a26,#e9edf5);
+ --muted:light-dark(#4a5468,#a9b3c7);--line:light-dark(#d5d9e2,#2f3a57);--biru:#0b2f6b;--biru2:light-dark(#0b2f6b,#8fb3ff);
+ --kuning:#f2b705;--kuningBg:light-dark(#fff4cc,#3a3010);--merah:light-dark(#b42318,#ff8a80);--hijau:light-dark(#1d6b3a,#7ddc9c);
+ --coklat:light-dark(#8a5a00,#ffcf70)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--biru);color:#fff;padding:24px max(4vw,16px) 20px}
+header .w,main{max-width:1100px;margin:0 auto}
+header .w{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(22px,4vw,30px);line-height:1.15;margin:0 0 4px;font-weight:800}
+header p{margin:0;color:#d7e1f5;font-size:15px}
+header nav{display:flex;flex-wrap:wrap;gap:8px}
+header a,header button{font:inherit;font-weight:600;font-size:15px;color:#fff;background:transparent;border:1px solid #6f8cc4;border-radius:8px;padding:9px 14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+header a:hover,header button:hover{background:#163f84}
+main{padding:22px max(4vw,16px) 64px}
+h2{font-size:18px;margin:0 0 12px}
+.blok{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+.bantu{color:var(--muted);font-size:14px}
+:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
+a{color:var(--biru2)}
+[hidden]{display:none!important}
+/* Angka ringkas: satu baris, angka besar, label di bawah. */
+.angka{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.angka button{font:inherit;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;min-height:44px}
+.angka button:hover{border-color:var(--biru2)}
+.angka button[aria-pressed=true]{border:2px solid var(--biru2);padding:13px 15px}
+.angka b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.angka span{font-size:14px;color:var(--muted)}
+.angka .fokus{background:var(--kuningBg);border-color:var(--kuning)}
+.angka .fokus b{color:var(--coklat)}
+.dua{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.dua{grid-template-columns:minmax(0,1fr)}}
+/* Kuota dan sebaran: baris label + angka + batang tipis satu warna. */
+.baris{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin:0 0 10px}
+.baris .lbl{overflow-wrap:anywhere}
+.baris .nil{font-weight:600;font-variant-numeric:tabular-nums}
+.baris .bar{grid-column:1/3;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.baris .bar i{display:block;height:100%;background:var(--biru2)}
+.baris .bar i.penuh{background:var(--merah)}
+/* Daftar kiriman. */
+.saring{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.saring input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px;flex:1 1 240px}
+.saring label{font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.nim{font-variant-numeric:tabular-nums;white-space:nowrap}
+.st{font-weight:600;white-space:nowrap}
+.st.diterima{color:var(--hijau)}.st.perbaikan{color:var(--coklat)}.st.koordinator{color:var(--coklat)}.st.ditolak{color:var(--merah)}.st.antre{color:var(--biru2)}
+.rinci{font:inherit;font-size:14px;font-weight:600;background:none;border:1px solid var(--line);color:var(--biru2);border-radius:6px;padding:6px 10px;min-height:44px;cursor:pointer;white-space:nowrap}
+tr.buka td{border-bottom:0}
+td.isi{background:var(--bg);border-radius:0 0 8px 8px;padding:14px 16px}
+td.isi dl{display:grid;grid-template-columns:10em minmax(0,1fr);gap:6px 14px;margin:0 0 12px}
+td.isi dt{color:var(--muted)}td.isi dd{margin:0;overflow-wrap:anywhere}
+td.isi ul{margin:0;padding-left:18px}
+.aksi{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.aksi button{font:inherit;font-weight:600;border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.aksi .setuju{border-color:var(--hijau);color:var(--hijau)}
+.aksi .tolak{border-color:var(--merah);color:var(--merah)}
+.aksi .yakin{background:var(--biru);border-color:var(--biru);color:#fff}
+.aksi button:disabled{cursor:not-allowed;opacity:.6}
+@media(max-width:760px){
+ thead{display:none}
+ table,tbody,tr,td{display:block}
+ tr.utama{border-top:1px solid var(--line);padding:8px 0}
+ tr.utama td{border:0;padding:2px 0}
+ td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:13px}
+ td.isi dl{grid-template-columns:minmax(0,1fr)}
+}
+.kunci{max-width:520px}
+.kunci input{font:inherit;font-size:16px;width:100%;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;margin:6px 0 10px}
+.kunci button,.ulang{font:inherit;font-weight:600;background:var(--biru);color:#fff;border:0;border-radius:8px;padding:11px 18px;min-height:44px;cursor:pointer}
+.galat{color:var(--merah)}
+.tunggu{display:flex;gap:12px;align-items:center}
+.putar{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--biru2);border-radius:50%;animation:pt 1s linear infinite;flex:none}
+@keyframes pt{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.putar{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="w">
+ <div>
+  <h1>Dashboard koordinator berkas skripsi</h1>
+  <p id="waktu">Program Studi Sistem Informasi UNAIR</p>
+ </div>
+ <nav aria-label="Tautan arsip" id="nav" hidden>
+  <a id="aSheet" href="#" target="_blank" rel="noopener">Buka Sheet rekap</a>
+  <a id="aFolder" href="#" target="_blank" rel="noopener">Buka folder arsip</a>
+  <button type="button" id="muat">Muat ulang</button>
+  <button type="button" id="keluar">Keluar</button>
+ </nav>
+</div></header>
+<main>
+ <section class="blok kunci" id="formKunci" hidden>
+  <h2>Masuk dashboard</h2>
+  <form id="fKunci">
+   <label for="iKunci"><b>Kunci admin</b></label>
+   <input type="password" id="iKunci" autocomplete="off" spellcheck="false" aria-describedby="bKunci eKunci">
+   <p class="bantu" id="bKunci">Buka halaman ini dari tautan yang muncul saat menjalankan <code>buatKunciAdmin</code> di editor Apps Script, atau tempel kuncinya di sini. Kunci hanya disimpan di tab ini sampai ditutup.</p>
+   <p class="galat" id="eKunci" role="alert"></p>
+   <button type="submit">Buka dashboard</button>
+  </form>
+ </section>
+
+ <section class="blok" id="memuat" hidden><div class="tunggu"><span class="putar" aria-hidden="true"></span><span>Mengambil data dari Sheet rekap...</span></div></section>
+ <section class="blok" id="gagal" hidden role="alert"><p class="galat" id="gagalTeks"></p><button type="button" class="ulang" id="coba">Coba lagi</button></section>
+
+ <div id="isi" hidden>
+  <div class="angka" id="angka" role="group" aria-label="Saring menurut status"></div>
+  <div class="dua">
+   <section class="blok"><h2>Kuota hari ini</h2><div id="kuota"></div><p class="bantu">Dihitung ulang setiap pukul 00.00 WIB. Kiriman yang melewati batas tinjauan AI ditinjau besok pagi.</p></section>
+   <section class="blok"><h2>Jenis skripsi</h2><div id="jenis"></div><h2 style="margin-top:16px">Angkatan</h2><div id="angkatan"></div></section>
+  </div>
+  <section class="blok">
+   <h2 id="hDaftar">Kiriman</h2>
+   <div class="saring"><label for="cari">Cari</label><input type="search" id="cari" placeholder="Nama, NIM, atau judul"></div>
+   <p class="bantu" id="kosong" hidden></p>
+   <table aria-labelledby="hDaftar">
+    <thead><tr><th scope="col">Waktu</th><th scope="col">NIM</th><th scope="col">Nama</th><th scope="col">Jenis</th><th scope="col">Status</th><th scope="col">Tanda terima</th><th scope="col"><span class="bantu">Rincian</span></th></tr></thead>
+    <tbody id="tbody"></tbody>
+   </table>
+   <p class="bantu" id="potong" hidden>Hanya 300 kiriman terbaru yang ditampilkan. Data lengkap ada di Sheet rekap.</p>
+  </section>
+ </div>
+</main>
+<script src="config.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const el = (tag, cls, teks) => { const e = document.createElement(tag); if (cls) e.className = cls; if (teks != null) e.textContent = teks; return e; };
+const SIMPAN = 'adminKunci';
+const LABEL = { semua: 'Semua kiriman', koordinator: 'Perlu keputusan Bapak', perbaikan: 'Perlu perbaikan mahasiswa', antre: 'Menunggu tinjauan AI', diterima: 'Tanda terima terbit', ditolak: 'Ditolak' };
+let data = null, saring = 'semua', terbuka = '';
+
+// Kunci dari tautan (#k=...) dipindah ke sessionStorage lalu dihapus dari alamat, supaya tidak ikut tersalin atau tersimpan di riwayat.
+const m = /[#&]k=([0-9a-f]{40})/.exec(location.hash);
+if (m) { sessionStorage.setItem(SIMPAN, m[1]); history.replaceState(null, '', location.pathname); }
+
+async function panggil(fn, ...args) {
+  if (!window.API_URL || /GANTI/.test(window.API_URL)) throw new Error('alamat server belum diatur di config.js');
+  const r = await fetch(window.API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: [sessionStorage.getItem(SIMPAN) || ''].concat(args) }) });
+  if (!r.ok) throw new Error('server ' + r.status);
+  const j = await r.json();
+  if (j.galatServer) throw new Error(j.galatServer);
+  return j.hasil;
+}
+
+function tampil(bagian) { ['formKunci', 'memuat', 'gagal', 'isi'].forEach(id => { $(id).hidden = id !== bagian; }); $('nav').hidden = bagian !== 'isi'; }
+
+async function muat() {
+  if (!/^[0-9a-f]{40}$/.test(sessionStorage.getItem(SIMPAN) || '')) { tampil('formKunci'); $('iKunci').focus(); return; }
+  if (!data) tampil('memuat');
+  $('muat').disabled = true;
+  try {
+    data = await panggil('adminData');
+    gambar();
+    tampil('isi');
+  } catch (e) {
+    if (/Kunci admin|belum diaktifkan/.test(e.message)) { sessionStorage.removeItem(SIMPAN); tampil('formKunci'); $('eKunci').textContent = e.message; return; }
+    $('gagalTeks').textContent = 'Data belum bisa diambil: ' + e.message;
+    tampil('gagal');
+  } finally { $('muat').disabled = false; }
+}
+
+function barisBatang(wadah, label, nilai, maks, teksNilai, batas) {
+  const d = el('div', 'baris');
+  d.append(el('span', 'lbl', label), el('span', 'nil', teksNilai != null ? teksNilai : String(nilai)));
+  const b = el('span', 'bar'), i = el('i');
+  const persen = maks > 0 ? Math.min(100, Math.round(nilai / maks * 100)) : 0;
+  i.style.width = persen + '%';
+  if (batas && persen >= 90) i.className = 'penuh';
+  b.setAttribute('aria-hidden', 'true'); b.append(i); d.append(b);
+  wadah.append(d);
+}
+
+function sebaran(wadah, obj) {
+  wadah.replaceChildren();
+  const entri = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+  if (!entri.length) { wadah.append(el('p', 'bantu', 'Belum ada kiriman.')); return; }
+  const maks = entri[0][1];
+  entri.forEach(([k, v]) => barisBatang(wadah, k, v, maks));
+}
+
+function gambar() {
+  const d = data, r = d.ringkas;
+  $('waktu').textContent = 'Data per ' + d.waktu + ' WIB, dari Sheet rekap';
+  $('aSheet').href = d.tautan.sheet; $('aFolder').href = d.tautan.folder;
+  const kartu = [['semua', r.total], ['koordinator', r.koordinator], ['perbaikan', r.perbaikan], ['antre', r.antre], ['diterima', r.diterima], ['ditolak', r.ditolak]];
+  $('angka').replaceChildren(...kartu.map(([k, n]) => {
+    const b = el('button', k === 'koordinator' && n > 0 ? 'fokus' : '');
+    b.type = 'button'; b.setAttribute('aria-pressed', String(saring === k));
+    b.append(el('b', null, String(n)), el('span', null, LABEL[k]));
+    b.onclick = () => { saring = saring === k ? 'semua' : k; gambar(); };
+    return b;
+  }));
+  const q = d.kuota, kw = $('kuota');
+  kw.replaceChildren();
+  if (q.aiAktif) barisBatang(kw, 'Tinjauan AI', q.ai, q.aiMaks, q.ai + ' dari ' + q.aiMaks, true);
+  else kw.append(el('p', 'galat', 'Tinjauan AI tidak aktif (kunci API belum diisi atau AI_AKTIF false).'));
+  barisBatang(kw, 'Antrean tinjauan AI', q.antrean, Math.max(q.antrean, 10), String(q.antrean));
+  if (q.sisaEmail != null) {
+    const d2 = el('div', 'baris'); d2.append(el('span', 'lbl', 'Sisa kuota email Google'), el('span', 'nil', String(q.sisaEmail)));
+    kw.append(d2);
+    if (q.sisaEmail <= q.cadanganEmail) kw.append(el('p', 'galat', 'Kuota email hampir habis. Kode verifikasi berhenti dikirim supaya tanda terima tetap terkirim.'));
+  }
+  sebaran($('jenis'), d.perJenis);
+  sebaran($('angkatan'), d.perAngkatan);
+  $('potong').hidden = !d.terpotong;
+  daftar();
+}
+
+function daftar() {
+  const kata = $('cari').value.trim().toLowerCase();
+  const rows = data.daftar.filter(x => (saring === 'semua' || x.kelompok === saring) &&
+    (!kata || [x.nama, x.nim, x.judul].join(' ').toLowerCase().includes(kata)));
+  $('hDaftar').textContent = LABEL[saring] + ' (' + rows.length + ')';
+  const kosong = $('kosong');
+  kosong.hidden = rows.length > 0;
+  kosong.textContent = data.daftar.length ? 'Tidak ada kiriman yang cocok dengan saringan ini.' : 'Belum ada kiriman masuk.';
+  const tb = $('tbody');
+  tb.replaceChildren();
+  rows.forEach(x => {
+    const tr = el('tr', 'utama' + (terbuka === x.nim ? ' buka' : ''));
+    const sel = (l, teks, cls) => { const t = el('td', cls, teks); t.dataset.l = l; tr.append(t); return t; };
+    sel('Waktu', x.waktu);
+    sel('NIM', x.nim, 'nim');
+    sel('Nama', x.nama + (x.kirim > 1 ? ' (kiriman ke-' + x.kirim + ')' : ''));
+    sel('Jenis', x.jenis);
+    sel('Status', x.ai, 'st ' + x.kelompok);
+    sel('Tanda terima', x.nomor || '-');
+    const t = el('td'); const b = el('button', 'rinci', terbuka === x.nim ? 'Tutup' : 'Rincian');
+    b.type = 'button'; b.setAttribute('aria-expanded', String(terbuka === x.nim)); b.setAttribute('aria-label', (terbuka === x.nim ? 'Tutup rincian ' : 'Rincian ') + x.nama);
+    b.onclick = () => { terbuka = terbuka === x.nim ? '' : x.nim; daftar(); };
+    t.append(b); tr.append(t); tb.append(tr);
+    if (terbuka === x.nim) tb.append(rincian(x));
+  });
+}
+
+function rincian(x) {
+  const tr = el('tr'), td = el('td', 'isi'); td.colSpan = 7;
+  const dl = el('dl');
+  const pas = (a, b) => { if (b == null || b === '') return; const dd = el('dd'); if (b instanceof Node) dd.append(b); else dd.textContent = b; dl.append(el('dt', null, a), dd); };
+  pas('Judul', x.judul); pas('Angkatan', x.angkatan); pas('Pembimbing 1', x.p1); pas('Kelengkapan', x.status);
+  pas('Ringkasan AI', x.ringkasan);
+  if (x.cek.length) { const u = el('ul'); x.cek.forEach(c => u.append(el('li', null, c))); pas('Perlu dicek', u); }
+  if (x.perbaikan.length) { const u = el('ul'); x.perbaikan.forEach(c => u.append(el('li', null, c))); pas('Daftar perbaikan', u); }
+  if (x.keputusan) pas('Keputusan Bapak', x.keputusan);
+  const tautan = el('span', 'aksi');
+  if (x.folder) { const a = el('a', null, 'Folder arsip mahasiswa'); a.href = x.folder; a.target = '_blank'; a.rel = 'noopener'; tautan.append(a); }
+  if (x.laporan) { const a = el('a', null, 'Laporan tinjauan AI (PDF)'); a.href = x.laporan; a.target = '_blank'; a.rel = 'noopener'; tautan.append(a); }
+  if (tautan.childNodes.length) pas('Berkas', tautan);
+  td.append(dl, aksi(x));
+  tr.append(td);
+  return tr;
+}
+
+// Dua langkah tanpa dialog browser: tombol pertama memilih, tombol kedua mengonfirmasi.
+function aksi(x) {
+  const w = el('div', 'aksi'), info = el('span', 'bantu');
+  info.setAttribute('aria-live', 'polite');
+  const pilihan = [];
+  if (x.kelompok !== 'diterima') pilihan.push(['SETUJUI', 'setuju', 'Setujui dan terbitkan tanda terima', 'Tanda terima terbit dan dikirim ke email mahasiswa.']);
+  if (x.kelompok !== 'ditolak') pilihan.push(['TOLAK', 'tolak', 'Tolak kiriman', 'Tanda terima yang sudah terbit dibatalkan dan mahasiswa diberi tahu lewat email.']);
+  pilihan.forEach(([nilai, cls, teks, akibat]) => {
+    const b = el('button', cls, teks); b.type = 'button';
+    b.onclick = () => {
+      w.replaceChildren();
+      const ya = el('button', 'yakin', 'Ya, ' + teks.toLowerCase()), batal = el('button', null, 'Batal');
+      ya.type = batal.type = 'button';
+      batal.onclick = () => daftar();
+      ya.onclick = async () => {
+        ya.disabled = batal.disabled = true; info.textContent = 'Menyimpan keputusan...';
+        try {
+          const h = await panggil('adminKeputusan', x.nim, nilai);
+          info.textContent = 'Tersimpan. Status sekarang: ' + h.ai + '.';
+          await muat();
+        } catch (e) { info.textContent = 'Gagal: ' + e.message; ya.disabled = batal.disabled = false; }
+      };
+      w.append(el('span', null, akibat + ' Lanjutkan?'), ya, batal, info);
+      ya.focus();
+    };
+    w.append(b);
+  });
+  if (!pilihan.length) w.append(el('span', 'bantu', 'Tidak ada tindakan.'));
+  return w;
+}
+
+$('fKunci').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const k = $('iKunci').value.trim().replace(/^.*#k=/, '').toLowerCase();
+  if (!/^[0-9a-f]{40}$/.test(k)) { $('eKunci').textContent = 'Kunci berupa 40 karakter angka dan huruf a sampai f.'; return; }
+  $('eKunci').textContent = ''; $('iKunci').value = '';
+  sessionStorage.setItem(SIMPAN, k);
+  muat();
+});
+$('cari').addEventListener('input', daftar);
+$('muat').onclick = muat;
+$('coba').onclick = muat;
+$('keluar').onclick = () => { sessionStorage.removeItem(SIMPAN); data = null; tampil('formKunci'); };
+muat();
+})();
+</script>
+</body>
+</html>
