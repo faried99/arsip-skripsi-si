@@ -386,7 +386,7 @@ function setFase(k, s, detail) {
   li.dataset.s = s; li.querySelector('.ik').textContent = IKON_FASE[s]; li.querySelector('.st').textContent = KATA_FASE[s]; li.querySelector('.dt').textContent = detail || '';
 }
 // Memeriksa folder per fase; fase lain tetap diperiksa walau satu gagal, agar semua kekurangan terlihat sekaligus.
-// Sisa kesempatan tinjauan AI hari ini, ditampilkan di fase "Tinjauan AI".
+// Sisa kesempatan pemeriksaan kesesuaian hari ini, ditampilkan di fase "Pemeriksaan kesesuaian isi".
 function teksSisaAi(a) { return a ? 'Sisa kesempatan pemeriksaan kesesuaian hari ini: ' + a.sisa + ' dari ' + a.maks + '.' : ''; }
 async function ambilSisa(nim) {
   try { const r = await panggil('sisaKesempatan', nim); return r && r.ok ? r : null; } catch (e) { return null; }
@@ -639,7 +639,7 @@ async function tinjau(nim, wa) {
   $('tj-tunggu').hidden = false; $('tj-teks').textContent = ''; $('tj-list').innerHTML = ''; $('tj-perbaiki').hidden = true;
   $('tinjau').hidden = false; $('tinjau').focus();
   sibuk = false;
-  // Bertanya berkala: bila slot AI penuh, kiriman antre dan posisinya ditampilkan.
+  // Bertanya berkala: bila slot pemeriksaan penuh, kiriman antre dan posisinya ditampilkan.
   const mulai = Date.now(), JEDA = 20000, BATAS = 15 * 60 * 1000;
   let s = null, galat = 0;
   for (;;) {
